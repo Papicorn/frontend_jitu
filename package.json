@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 5665",
+    "dev": "next dev -H 0.0.0.0 -p 5665",
     "build": "next build",
     "start": "next start -p 5665",
     "lint": "eslint"

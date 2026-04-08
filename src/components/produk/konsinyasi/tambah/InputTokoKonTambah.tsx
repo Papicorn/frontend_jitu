@@ -4,10 +4,12 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { tambahToko } from "@/lib/konsinyasiStorage";
+import { useAutoSync } from "@/lib/syncEngine";
 
 export default function InputTokoKonTambah() {
   const router = useRouter();
   const [isSaving, setIsSaving] = useState(false);
+  const { forcePush } = useAutoSync(false);
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -45,7 +47,11 @@ export default function InputTokoKonTambah() {
       });
 
       form.reset();
-      alert("✅ Toko berhasil disimpan di data lokal.");
+      
+      // AUTO-PUSH
+      forcePush().catch(e => console.error("[SYNC] Store push failed:", e));
+
+      alert("✅ Toko berhasil disimpan & sinkron!");
       router.push(`/produk/konsinyasi/toko?id=${newStore.id}`);
     } catch (err) {
       console.error("Gagal menyimpan toko konsinyasi:", err);
@@ -56,64 +62,130 @@ export default function InputTokoKonTambah() {
   };
 
   return (
-    <div className="w-full">
-      <form onSubmit={handleSubmit} className="flex flex-col text-zinc-700 space-y-3">
+    <div className="w-full pb-8">
+      <form onSubmit={handleSubmit} className="flex flex-col text-zinc-700 space-y-5">
 
-        {/* Nama Produk */}
-        <label htmlFor="nama_toko" className="flex flex-col space-y-1">
-          <span className="text-sm">Nama Toko</span>
-          <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm">
-            <input type="text" name="nama_toko" id="nama_toko" className="outline-0 w-full text-sm" placeholder="Masukkan nama toko" required />
-          </div>
-        </label>
+        {/* Profil Toko */}
+        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+            <h3 className="text-[13px] font-extrabold text-zinc-800 border-b border-zinc-100 pb-2 mb-1 flex items-center gap-2">
+                <span className="text-amber-500">🏪</span> Profil Toko
+            </h3>
 
-        {/* Deskripsi */}
-        <label htmlFor="lokasi_toko" className="flex flex-col space-y-1">
-          <span className="text-sm">Lokasi Toko</span>
-          <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm">
-            <textarea name="lokasi_toko" id="lokasi_toko" className="text-sm w-full outline-0" rows={4} placeholder="Masukkan Lokasi Toko"></textarea>
-          </div>
-        </label>
+            <label htmlFor="nama_toko" className="flex flex-col space-y-1.5 focus-within:text-amber-600 transition-colors">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1">Nama Toko</span>
+                <input
+                    type="text"
+                    name="nama_toko"
+                    id="nama_toko"
+                    className="bg-zinc-50/50 border border-zinc-200 rounded-xl px-4 py-3 outline-0 focus:bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-500/10 text-zinc-800 font-semibold transition-all"
+                    placeholder="Misal: Warung Sembako Makmur"
+                    required
+                />
+            </label>
 
-        {/* Pemilik */}
-        <label htmlFor="pemilik" className="flex flex-col space-y-1">
-          <span className="text-sm">Nama Pemilik</span>
-          <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm">
-            <input type="text" name="pemilik" id="pemilik" className="outline-0 w-full text-sm" placeholder="Masukkan Nama Pemilik Toko" required />
-          </div>
-        </label>
+            <label htmlFor="lokasi_toko" className="flex flex-col space-y-1.5 focus-within:text-amber-600 transition-colors">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1">Lokasi Toko</span>
+                <textarea 
+                    name="lokasi_toko" 
+                    id="lokasi_toko" 
+                    className="bg-zinc-50/50 border border-zinc-200 rounded-xl px-4 py-3 outline-0 focus:bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-500/10 text-zinc-800 font-semibold transition-all resize-none" 
+                    rows={3} 
+                    placeholder="Detail alamat toko/warung..."
+                ></textarea>
+            </label>
+        </div>
 
-        {/* Kontak */}
-        <label htmlFor="kontak" className="flex flex-col space-y-1">
-          <span className="text-sm">Kontak</span>
-          <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm">
-            <input type="text" name="kontak" id="kontak" className="outline-0 w-full text-sm" placeholder="Masukkan Kontak" required />
-          </div>
-        </label>
+        {/* Kontak Rekanan */}
+        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+            <h3 className="text-[13px] font-extrabold text-zinc-800 border-b border-zinc-100 pb-2 mb-1 flex items-center gap-2">
+                <span className="text-blue-500">📞</span> Kontak Rekanan
+            </h3>
+
+            <div className="grid grid-cols-2 gap-4">
+                <label htmlFor="pemilik" className="flex flex-col space-y-1.5 focus-within:text-blue-600 transition-colors">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1">Nama Pemilik</span>
+                    <input
+                        type="text"
+                        name="pemilik"
+                        id="pemilik"
+                        className="bg-zinc-50/50 border border-zinc-200 rounded-xl px-4 py-3 outline-0 focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 text-zinc-800 font-semibold transition-all"
+                        placeholder="Misal: Bp. Joko"
+                        required
+                    />
+                </label>
+
+                <label htmlFor="kontak" className="flex flex-col space-y-1.5 focus-within:text-blue-600 transition-colors">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1">No. WhatsApp</span>
+                    <input
+                        type="text"
+                        name="kontak"
+                        id="kontak"
+                        className="bg-zinc-50/50 border border-zinc-200 rounded-xl px-4 py-3 outline-0 focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 text-zinc-800 font-semibold transition-all"
+                        placeholder="0812..."
+                        required
+                    />
+                </label>
+            </div>
+        </div>
 
         {/* Komisi */}
-        <label htmlFor="harga_modal" className="flex flex-col space-y-1">
-          <span className="text-sm">Komisi (Pilih salah satu)</span>
-          <div className="grid grid-cols-2 gap-7">
-            <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm space-x-1">
-                <p className="text-sm">Rp</p>
-                <input type="number" name="komisi_nominal" id="komisi_nominal" className="outline-0 w-full text-sm text-center" placeholder="2500" min="0" step="1" />
-            </div>
-            <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm space-x-1">
-                <input type="number" name="komisi_persen" id="komisi_persen" className="outline-0 w-full text-sm text-center" placeholder="10" min="0" step="1" />
-                <p className="text-sm">%</p>
-            </div>
-          </div>
-        </label>
+        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+            <h3 className="text-[13px] font-extrabold text-zinc-800 border-b border-zinc-100 pb-2 mb-1 flex items-center gap-2">
+                <span className="text-emerald-500">🤝</span> Kesepakatan Komisi
+            </h3>
+            
+            <div className="flex flex-col space-y-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1 mb-1">Pilih Salah Satu Metode Komisi</span>
+                <div className="grid grid-cols-2 gap-4">
+                    <label htmlFor="komisi_nominal" className="flex flex-col focus-within:text-emerald-600 transition-colors">
+                        <div className="bg-zinc-50/50 border border-zinc-200 rounded-xl px-3 flex items-center focus-within:bg-white focus-within:border-emerald-400 focus-within:ring-4 focus-within:ring-emerald-500/10 transition-all overflow-hidden h-[46px]">
+                            <p className="text-[11px] font-bold text-zinc-400 mr-2 shrink-0">Rp</p>
+                            <input
+                            type="number"
+                            name="komisi_nominal"
+                            id="komisi_nominal"
+                            className="w-full bg-transparent outline-0 text-zinc-800 font-bold tracking-tight h-full text-left"
+                            placeholder="Nominal"
+                            min="0"
+                            step="1"
+                            />
+                        </div>
+                    </label>
 
-        <div className="grid grid-cols-2 gap-7 mt-3">
-          <Link href="/produk/konsinyasi" className="w-full">
-            <button type="button" className="bg-transparent border w-full active:bg-[#ffc9c9] active:text-zinc-600 border-red-600 rounded py-3 text-sm shadow-sm text-red-600">
-              Batal
+                    <label htmlFor="komisi_persen" className="flex flex-col focus-within:text-indigo-600 transition-colors">
+                        <div className="bg-zinc-50/50 border border-zinc-200 rounded-xl pl-4 pr-3 flex items-center focus-within:bg-white focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all overflow-hidden h-[46px]">
+                            <input
+                            type="number"
+                            name="komisi_persen"
+                            id="komisi_persen"
+                            className="w-full bg-transparent outline-0 text-zinc-800 font-bold tracking-tight h-full text-right pr-2"
+                            placeholder="Persen"
+                            min="0"
+                            step="1"
+                            />
+                            <p className="text-[14px] font-bold text-zinc-500 shrink-0">%</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="grid grid-cols-2 gap-4 mt-8">
+          <Link href="/produk/konsinyasi" className="w-full h-full">
+            <button
+              type="button"
+              className="w-full h-full flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100 border border-red-100 rounded-xl py-3.5 font-bold transition-colors active:scale-95 text-[15px]"
+            >
+              Batal Bikin
             </button>
           </Link>
-          <button type="submit" disabled={isSaving} className="bg-[#FFCA40] active:bg-[#fbbd21] border border-zinc-600 rounded py-3 text-sm shadow-sm disabled:opacity-60 disabled:cursor-not-allowed">
-            {isSaving ? "Menyimpan..." : "Simpan"}
+          <button
+            type="submit"
+            disabled={isSaving}
+            className="w-full bg-gradient-to-br from-[#FFCA40] to-[#f4b81b] text-zinc-900 border border-amber-300 rounded-xl py-3.5 font-extrabold shadow-md shadow-amber-500/20 active:scale-95 transition-all text-[15px] outline-none tracking-tight disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isSaving ? "Menyimpan..." : "Simpan Toko"}
           </button>
         </div>
       </form>

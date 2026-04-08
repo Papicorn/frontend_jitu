@@ -3,6 +3,7 @@ import { Noto_Sans } from "next/font/google";
 import "./globals.css";
 import RegisterServiceWorker from "./register-sw";
 import RouteLoadingOverlay from "@/components/partials/RouteLoadingOverlay";
+import ActivationGuard from "@/components/auth/ActivationGuard";
 
 const noto = Noto_Sans({ subsets: ["latin"], weight: ["400", "700"] });
 
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <meta name="theme-color" content="#FFCA40" />
       </head>
       <body className={`${noto.className} antialiased`}>
-        {children}
+        <ActivationGuard>
+          {children}
+        </ActivationGuard>
         <RouteLoadingOverlay />
         <RegisterServiceWorker />
       </body>

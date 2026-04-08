@@ -18,6 +18,7 @@ export type TitipanEntry = {
   id: string;
   storeId: string;
   produkId?: string | number | null;
+  product_code?: string | null;
   produkNama: string;
   kategori?: string | null;
   satuan?: string | null;
@@ -30,6 +31,9 @@ export type TitipanEntry = {
   netRevenue?: number;
   komisiAmount?: number;
   remainingStock?: number;
+  remainingStockAction?: "kembali" | "buang";
+  lossAmount?: number;
+  lossQuantity?: number;
   created_at: string;
   updated_at: string;
 };
@@ -144,19 +148,48 @@ export type SelesaikanTitipanPayload = {
   grossRevenue: number;
   netRevenue: number;
   komisiAmount: number;
+  remainingStockAction: "kembali" | "buang";
+  lossAmount: number;
+  lossQuantity: number;
 };
 
 export function selesaikanTitipan(id: string, payload: SelesaikanTitipanPayload) {
-  return ubahItem<TitipanEntry>(KUNCI_TITIPAN, id, (titipan) => ({
-    ...titipan,
-    status: "selesai",
-    soldQuantity: payload.soldQuantity,
-    grossRevenue: payload.grossRevenue,
-    netRevenue: payload.netRevenue,
-    komisiAmount: payload.komisiAmount,
-    remainingStock: Math.max(0, titipan.stokTitip - payload.soldQuantity),
-    updated_at: waktuSekarang(),
-  }));
+  return ubahItem<TitipanEntry>(KUNCI_TITIPAN, id, (titipan) => {
+    const remaining = Math.max(0, titipan.stokTitip - payload.soldQuantity);
+    
+    // Jika user memilih untuk mengembalikan sisa barang ke stok induk
+    if (payload.remainingStockAction === "kembali" && remaining > 0 && titipan.produkId) {
+      tambahStokProdukPOS(titipan.produkId, remaining);
+    }
+
+    return {
+      ...titipan,
+      status: "selesai",
+      soldQuantity: payload.soldQuantity,
+      grossRevenue: payload.grossRevenue,
+      netRevenue: payload.netRevenue,
+      komisiAmount: payload.komisiAmount,
+      remainingStock: remaining,
+      remainingStockAction: payload.remainingStockAction,
+      lossAmount: payload.lossAmount,
+      lossQuantity: payload.lossQuantity,
+      updated_at: waktuSekarang(),
+    };
+  });
+}
+
+export function tambahStokProdukPOS(produkId?: string | number | null, jumlah = 0) {
+  if (!produkId || jumlah <= 0) return;
+  const daftarProduk = penyimpanan.baca<PosProduct[]>(KUNCI_PRODUK_POS, []);
+  const posisi = daftarProduk.findIndex((produk) => String(produk.id) === String(produkId));
+  if (posisi === -1) return;
+  const produk = daftarProduk[posisi];
+  daftarProduk[posisi] = { 
+    ...produk, 
+    stok: Number(produk.stok ?? 0) + jumlah,
+    updated_at: waktuSekarang()
+  };
+  penyimpanan.tulis(KUNCI_PRODUK_POS, daftarProduk);
 }
 
 export function kurangiStokProdukPOS(produkId?: string | number | null, jumlah = 0) {
@@ -165,7 +198,11 @@ export function kurangiStokProdukPOS(produkId?: string | number | null, jumlah =
   const posisi = daftarProduk.findIndex((produk) => String(produk.id) === String(produkId));
   if (posisi === -1) return;
   const produk = daftarProduk[posisi];
-  daftarProduk[posisi] = { ...produk, stok: Math.max(0, Number(produk.stok ?? 0) - jumlah) };
+  daftarProduk[posisi] = { 
+    ...produk, 
+    stok: Math.max(0, Number(produk.stok ?? 0) - jumlah),
+    updated_at: waktuSekarang() // CRITICAL: Penting agar syncEngine tahu data berubah
+  };
   penyimpanan.tulis(KUNCI_PRODUK_POS, daftarProduk);
 }
 
@@ -181,4 +218,5 @@ export const addTitipan = tambahTitipan;
 export const updateTitipanStatus = ubahStatusTitipan;
 export type CompleteTitipanPayload = SelesaikanTitipanPayload;
 export const completeTitipan = selesaikanTitipan;
+export const increasePosProductStock = tambahStokProdukPOS;
 export const decreasePosProductStock = kurangiStokProdukPOS;

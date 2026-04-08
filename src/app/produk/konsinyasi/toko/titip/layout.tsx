@@ -3,11 +3,5 @@ export default function Layout({
 }: {
     children: React.ReactNode
 }) {
-    return (
-        <>
-        <body>
-            <main>{children}</main>
-        </body>
-        </>
-    )
+    return <>{children}</>
 }

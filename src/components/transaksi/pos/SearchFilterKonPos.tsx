@@ -20,18 +20,18 @@ export default function SearchFilterKonPos() {
 
   return (
     <div className="w-full">
-      <div className="bg-white shadow-sm rounded-lg py-3 px-4 flex justify-between space-x-2">
+      <div className="bg-white/80 backdrop-blur-md border border-zinc-200/60 shadow-sm shadow-zinc-200/20 rounded-2xl py-3.5 px-5 flex justify-between items-center transition-all focus-within:bg-white focus-within:border-amber-400 focus-within:ring-4 focus-within:ring-amber-500/10">
         <input
           type="text"
-          className="w-100 focus:outline-0 text-zinc-500"
+          className="w-full bg-transparent outline-none text-[14px] text-zinc-700 font-semibold placeholder:text-zinc-400"
           name="search"
           id="search"
-          placeholder="Telusuri"
+          placeholder="Cari transaksi POS..."
           value={value}
           onChange={handleChange}
         />
-        <div className="w-5 h-5 relative">
-          <Image src="/assets/image/filter.svg" fill alt="filter image" />
+        <div className="w-5 h-5 relative shrink-0 opacity-40">
+          <Image src="/assets/image/filter.svg" fill alt="Cari" />
         </div>
       </div>
     </div>

@@ -13,9 +13,9 @@ const nextConfig: NextConfigWithDevOrigins = {
     allowedDevOrigins: [
       "http://localhost:5665",
       "http://127.0.0.1:5665",
+      "http://192.168.1.3:5665",
+      "http://0.0.0.0:5665",
       "http://45.207.157.248:5665",
-      "http://172.67.170.19:5665",
-      "http://104.21.39.80:5665",
     ],
   },
 };

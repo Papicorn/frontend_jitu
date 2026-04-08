@@ -8,6 +8,7 @@ import {
   kurangiStokProdukPOS,
   ambilTokoById,
 } from "@/lib/konsinyasiStorage";
+import { useAutoSync } from "@/lib/syncEngine";
 
 const POS_STORAGE_KEY = "jitu_products";
 
@@ -32,6 +33,7 @@ export default function InputTitipToko({ storeId }: Props) {
   const [selectedProdukId, setSelectedProdukId] = useState<string>("");
   const [storeName, setStoreName] = useState<string>("");
   const [isSaving, setIsSaving] = useState(false);
+  const { forcePush } = useAutoSync(true);
 
   useEffect(() => {
     if (!resolvedStoreId) return;
@@ -90,6 +92,7 @@ export default function InputTitipToko({ storeId }: Props) {
       tambahTitipan({
         storeId: resolvedStoreId,
         produkId: selectedProduk.id,
+        product_code: (selectedProduk as any).product_code || String(selectedProduk.id).slice(0, 15),
         produkNama: selectedProduk.nama_produk,
         kategori: selectedProduk.kategori ?? "",
         satuan: selectedProduk.satuan ?? "",
@@ -98,6 +101,10 @@ export default function InputTitipToko({ storeId }: Props) {
         estimasi,
       });
       kurangiStokProdukPOS(selectedProduk.id, stok_jual);
+      
+      // AUTO-PUSH
+      forcePush().catch(e => console.error("[SYNC] Consignment push failed:", e));
+
       alert("✅ Titipan berhasil disimpan.");
       router.push(`/produk/konsinyasi/toko?id=${resolvedStoreId}`);
     } catch (err) {
@@ -111,92 +118,108 @@ export default function InputTitipToko({ storeId }: Props) {
   const backUrl = resolvedStoreId ? `/produk/konsinyasi/toko?id=${resolvedStoreId}` : "/produk/konsinyasi";
 
   return (
-    <div className="w-full">
+    <div className="w-full pb-10">
       {storeName && (
-        <p className="text-sm text-zinc-500 mb-2">
-          Titip untuk <b>{storeName}</b>
-        </p>
+        <div className="bg-amber-100 text-amber-800 text-[12px] font-bold px-4 py-3 rounded-xl mb-5 border border-amber-200 shadow-sm flex items-center justify-between">
+            <span className="flex items-center gap-2">
+                <span className="text-xl leading-none">📦</span>
+                Titip barang ke:
+            </span>
+            <span className="bg-white px-2 py-0.5 rounded-md shadow-sm opacity-90">{storeName}</span>
+        </div>
       )}
-      <form onSubmit={handleSubmit} className="flex flex-col text-zinc-700 space-y-3">
-        <label htmlFor="produk" className="flex flex-col space-y-1">
-          <span className="text-sm">Pilih Produk</span>
-          <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm">
-            <select
-              className="outline-0 w-full text-sm text-zinc-700"
-              id="produk"
-              name="produk"
-              value={selectedProdukId}
-              onChange={(event) => setSelectedProdukId(event.target.value)}
+
+      <form onSubmit={handleSubmit} className="flex flex-col text-zinc-700 space-y-5">
+        
+        {/* Pilih Produk Section */}
+        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+            <label htmlFor="produk" className="flex flex-col space-y-1.5 focus-within:text-amber-600 transition-colors">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1">Pilih Produk POS</span>
+                <select
+                    className="bg-zinc-50/50 border border-zinc-200 rounded-xl px-4 py-3 outline-0 focus:bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-500/10 text-zinc-800 font-bold transition-all appearance-none"
+                    id="produk"
+                    name="produk"
+                    value={selectedProdukId}
+                    onChange={(event) => setSelectedProdukId(event.target.value)}
+                >
+                <option value="">-- Tekan Untuk Memilih --</option>
+                {produkList.map((item) => (
+                    <option key={item.id} value={String(item.id)}>
+                    {item.nama_produk} {item.stok ? `(Sisa: ${item.stok})` : ""}
+                    </option>
+                ))}
+                </select>
+            </label>
+
+            <div className="bg-zinc-50/80 border border-zinc-100 text-[12px] p-4 rounded-xl shadow-inner space-y-2">
+                <p className="font-extrabold text-zinc-800 text-[13px] border-b border-zinc-200 pb-1.5 mb-2">Detail Barang</p>
+                {selectedProduk ? (
+                <>
+                    <div className="flex justify-between w-full">
+                        <span className="text-zinc-500">Nama:</span>
+                        <strong className="text-zinc-700">{selectedProduk.nama_produk}</strong>
+                    </div>
+                    <div className="flex justify-between w-full">
+                        <span className="text-zinc-500">Kategori:</span>
+                        <strong className="text-zinc-700">{selectedProduk.kategori || "-"}</strong>
+                    </div>
+                    <div className="flex justify-between w-full">
+                        <span className="text-zinc-500">Harga Jual POS:</span>
+                        <strong className="text-emerald-600">
+                        {selectedProduk.harga_jual
+                            ? `Rp${Number(selectedProduk.harga_jual).toLocaleString("id-ID")}`
+                            : "-"}
+                        </strong>
+                    </div>
+                    <div className="flex justify-between w-full pt-1 mt-1 border-t border-zinc-200 border-dashed">
+                        <span className="text-zinc-500">Stok Induk Tersedia:</span>
+                        <strong className="text-amber-600 text-[14px]">{selectedProduk.stok ?? "-"} {selectedProduk.satuan ?? ""}</strong>
+                    </div>
+                </>
+                ) : (
+                <p className="text-zinc-400 text-center italic py-2">Pilih produk di atas untuk melihat detail.</p>
+                )}
+            </div>
+        </div>
+
+        {/* Input Quantities */}
+        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+            <label htmlFor="stok_jual" className="flex flex-col space-y-1.5 focus-within:text-blue-600 transition-colors">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1">Kirim Berapa Pcs?</span>
+                <div className="bg-zinc-50/50 border border-zinc-200 focus-within:bg-white focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-500/10 rounded-xl px-4 flex items-center transition-all overflow-hidden h-[46px]">
+                    <input type="number" name="stok_jual" id="stok_jual" className="w-full bg-transparent outline-0 text-zinc-800 font-extrabold text-[15px] h-full" placeholder="0" min="1" required />
+                </div>
+            </label>
+
+            <label htmlFor="estimasi" className="flex flex-col space-y-1.5 focus-within:text-amber-600 transition-colors">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1">Tgl Estimasi Penarikan / Cek</span>
+                <div className="bg-zinc-50/50 border border-zinc-200 rounded-xl px-4 h-[46px] flex items-center shadow-sm">
+                    <input type="date" name="estimasi" id="estimasi" className="w-full bg-transparent outline-0 text-zinc-800 font-bold h-full" required />
+                </div>
+            </label>
+
+            <div className="bg-red-50 text-red-600 text-[11px] font-medium px-3 py-2 rounded-lg flex items-start space-x-2">
+                <span className="mt-0.5">⚠️</span>
+                <p>Pastikan stok fisik POS mencukupi, jangan mengirim melebih stok induk.</p>
+            </div>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="grid grid-cols-2 gap-4 mt-8">
+          <Link href={backUrl} className="w-full h-full">
+            <button
+              type="button"
+              className="w-full h-full flex items-center justify-center bg-zinc-50 text-zinc-600 hover:bg-zinc-100 border border-zinc-200 rounded-xl py-3.5 font-bold transition-colors active:scale-95 text-[15px]"
             >
-              <option value="">-- Tekan Untuk Memilih Produk --</option>
-              {produkList.map((item) => (
-                <option key={item.id} value={String(item.id)}>
-                  {item.nama_produk} {item.stok ? `(Stok: ${item.stok})` : ""}{" "}
-                  {item.harga_jual ? `| Rp${Number(item.harga_jual).toLocaleString("id-ID")}` : ""}
-                </option>
-              ))}
-            </select>
-          </div>
-        </label>
-
-        <label htmlFor="detail_produk" className="flex flex-col space-y-1">
-          <span className="text-sm">Detail Produk</span>
-          <div className="bg-white border text-sm py-3 px-3 rounded-lg shadow-sm space-y-1">
-            {selectedProduk ? (
-              <>
-                <p>
-                  Nama Produk : <b>{selectedProduk.nama_produk}</b>
-                </p>
-                <p>
-                  Kategori : <b>{selectedProduk.kategori || "-"}</b>
-                </p>
-                <p>
-                  Satuan : <b>{selectedProduk.satuan || "-"}</b>
-                </p>
-                <p>
-                  Harga Jual :{" "}
-                  <b>
-                    {selectedProduk.harga_jual
-                      ? `Rp${Number(selectedProduk.harga_jual).toLocaleString("id-ID")}`
-                      : "-"}
-                  </b>
-                </p>
-                <p>
-                  Stok Tersedia : <b>{selectedProduk.stok ?? "-"}</b>
-                </p>
-              </>
-            ) : (
-              <p className="text-zinc-500">Pilih produk terlebih dahulu untuk melihat detail.</p>
-            )}
-          </div>
-        </label>
-
-        <label htmlFor="stok_jual" className="flex flex-col space-y-1">
-          <span className="text-sm">Stok Dijual</span>
-          <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm">
-            <input type="number" name="stok_jual" id="stok_jual" className="outline-0 w-full text-sm" placeholder="0" min="1" required />
-          </div>
-        </label>
-
-        <label htmlFor="estimasi" className="flex flex-col space-y-1">
-          <span className="text-sm">Estimasi</span>
-          <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm">
-            <input type="date" name="estimasi" id="estimasi" className="outline-0 w-full text-sm" required />
-          </div>
-        </label>
-
-        <p className="text-xs text-red-400">
-          Pastikan produk yang dititipkan tersedia sudah sesuai dengan stok tersedia
-        </p>
-
-        <div className="grid grid-cols-2 gap-7 mt-3">
-          <Link href={backUrl} className="w-full">
-            <button type="button" className="bg-transparent border w-full active:bg-[#ffc9c9] active:text-zinc-600 border-red-600 rounded py-3 text-sm shadow-sm text-red-600">
-              Batal
+              Kembali
             </button>
           </Link>
-          <button type="submit" disabled={isSaving} className="bg-[#FFCA40] active:bg-[#fbbd21] border border-zinc-600 rounded py-3 text-sm shadow-sm disabled:opacity-60 disabled:cursor-not-allowed">
-            {isSaving ? "Menyimpan..." : "Titip"}
+          <button
+            type="submit"
+            disabled={isSaving}
+            className="w-full bg-gradient-to-br from-[#FFCA40] to-[#f4b81b] text-zinc-900 border border-amber-300 rounded-xl py-3.5 font-extrabold shadow-md shadow-amber-500/20 active:scale-95 transition-all text-[15px] outline-none tracking-tight disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isSaving ? "Menyimpan..." : "Kirim Titipan"}
           </button>
         </div>
       </form>

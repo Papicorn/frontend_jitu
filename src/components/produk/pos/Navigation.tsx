@@ -2,21 +2,15 @@ import Link from "next/link"
 
 export default function NavigationProdukPOS() {
     return (
-        <>
-        <div className="w-full">
-            <div className="grid grid-cols-2 gap-7">
-                <Link href="/produk/konsinyasi">
-                <div className="bg-white rounded-xl text-center shadow-sm py-3">
-                    <p className="text-zinc-700 text-sm font-bold">Titip Produk</p>
-                </div>
+        <div className="w-full mb-2">
+            <div className="flex bg-zinc-200/50 p-1 rounded-full shadow-inner border border-white/50 backdrop-blur-md">
+                <Link href="/produk/konsinyasi" className="flex-1 text-center py-2.5 rounded-full text-zinc-500 font-semibold text-sm hover:text-zinc-700 transition-all">
+                    Titip Produk
                 </Link>
-                <Link href="/produk/pos">
-                <div className="bg-[#FFCA40] rounded-xl text-center shadow-sm py-3">
-                    <p className="text-zinc-700 text-sm font-bold">Stok Produk</p>
+                <div className="flex-1 text-center py-2.5 rounded-full bg-white shadow-md shadow-zinc-200/40 text-zinc-900 font-extrabold text-sm border border-zinc-100 cursor-default">
+                    Stok Produk
                 </div>
-                </Link>
             </div>
         </div>
-        </>
     )
 }

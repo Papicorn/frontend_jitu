@@ -11,6 +11,7 @@ import {
   TitipanEntry,
   ubahToko,
 } from "@/lib/konsinyasiStorage";
+import { useAutoSync } from "@/lib/syncEngine";
 import Image from "next/image";
 
 type Props = {
@@ -37,12 +38,25 @@ export default function DetailTokoKon({ storeId }: Props) {
   const [modalStep, setModalStep] = useState<"form" | "success">("form");
   const [selectedTitipan, setSelectedTitipan] = useState<TitipanEntry | null>(null);
   const [soldInput, setSoldInput] = useState("");
+  const [sisaAction, setSisaAction] = useState<"kembali" | "buang">("kembali");
   const [isCompleting, setIsCompleting] = useState(false);
+  const { forcePush } = useAutoSync(true);
   const [hasilPenjualan, setHasilPenjualan] = useState<{
     gross: number;
     net: number;
     komisi: number;
   } | null>(null);
+
+  // Fungsi refresh data utama
+  const handleReload = () => {
+    if (resolvedStoreId) refreshData(resolvedStoreId);
+  };
+
+  useEffect(() => {
+    // Listener untuk menangkap sinyal sinkronisasi selesai dari cloud
+    window.addEventListener("jitu-force-reload-pos", handleReload);
+    return () => window.removeEventListener("jitu-force-reload-pos", handleReload);
+  }, [resolvedStoreId]);
 
   const refreshData = (targetId?: string) => {
     if (!targetId) {
@@ -104,6 +118,10 @@ export default function DetailTokoKon({ storeId }: Props) {
           ? Number(formState.komisi_persen)
           : null,
       });
+
+      // AUTO-PUSH
+      forcePush().catch(e => console.warn("[SYNC] Store update push failed:", e));
+
       alert("✅ Data toko diperbarui.");
       refreshData(resolvedStoreId);
     } catch (err) {
@@ -161,6 +179,9 @@ export default function DetailTokoKon({ storeId }: Props) {
     }
     const net = Math.max(0, gross - komisi);
 
+    const remaining = Math.max(0, selectedTitipan.stokTitip - soldQty);
+    const loss = sisaAction === "buang" ? remaining * harga : 0;
+
     setIsCompleting(true);
     try {
       selesaikanTitipan(selectedTitipan.id, {
@@ -168,7 +189,14 @@ export default function DetailTokoKon({ storeId }: Props) {
         grossRevenue: gross,
         netRevenue: net,
         komisiAmount: komisi,
+        remainingStockAction: sisaAction,
+        lossAmount: loss,
+        lossQuantity: sisaAction === "buang" ? remaining : 0,
       });
+
+      // AUTO-PUSH
+      forcePush().catch(e => console.warn("[SYNC] Complete consignment push failed:", e));
+
       setHasilPenjualan({
         gross,
         net,
@@ -200,138 +228,201 @@ export default function DetailTokoKon({ storeId }: Props) {
     : "/produk/konsinyasi";
 
   return (
-    <div className="w-full">
-      <form onSubmit={handleSubmit} className="flex flex-col text-zinc-700 space-y-3">
-        <label htmlFor="nama_toko" className="flex flex-col space-y-1">
-          <span className="text-sm">Nama Toko</span>
-          <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm">
-            <input
-              type="text"
-              name="nama_toko"
-              id="nama_toko"
-              className="outline-0 w-full text-sm"
-              placeholder="Masukkan nama toko"
-              value={formState.nama_toko}
-              onChange={handleChange}
-              required
-            />
-          </div>
-        </label>
+    <div className="w-full pb-10 space-y-6">
+      <form onSubmit={handleSubmit} className="flex flex-col text-zinc-700 space-y-5">
+        {/* Profil Toko */}
+        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+            <h3 className="text-[13px] font-extrabold text-zinc-800 border-b border-zinc-100 pb-2 mb-1 flex items-center gap-2">
+                <span className="text-amber-500">🏪</span> Ubah Profil Toko
+            </h3>
 
-        <label htmlFor="lokasi_toko" className="flex flex-col space-y-1">
-          <span className="text-sm">Lokasi Toko</span>
-          <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm">
-            <textarea
-              name="lokasi_toko"
-              id="lokasi_toko"
-              className="text-sm w-full outline-0"
-              rows={4}
-              placeholder="Masukkan Lokasi Toko"
-              value={formState.lokasi_toko}
-              onChange={handleChange}
-            ></textarea>
-          </div>
-        </label>
+            <label htmlFor="nama_toko" className="flex flex-col space-y-1.5 focus-within:text-amber-600 transition-colors">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1">Nama Toko</span>
+                <input
+                    type="text"
+                    name="nama_toko"
+                    id="nama_toko"
+                    className="bg-zinc-50/50 border border-zinc-200 rounded-xl px-4 py-3 outline-0 focus:bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-500/10 text-zinc-800 font-semibold transition-all"
+                    placeholder="Masukkan nama toko"
+                    value={formState.nama_toko}
+                    onChange={handleChange}
+                    required
+                />
+            </label>
 
-        <label htmlFor="pemilik" className="flex flex-col space-y-1">
-          <span className="text-sm">Nama Pemilik</span>
-          <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm">
-            <input
-              type="text"
-              name="pemilik"
-              id="pemilik"
-              className="outline-0 w-full text-sm"
-              placeholder="Masukkan Nama Pemilik Toko"
-              value={formState.pemilik}
-              onChange={handleChange}
-              required
-            />
-          </div>
-        </label>
+            <label htmlFor="lokasi_toko" className="flex flex-col space-y-1.5 focus-within:text-amber-600 transition-colors">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1">Lokasi Toko</span>
+                <textarea
+                    name="lokasi_toko"
+                    id="lokasi_toko"
+                    className="bg-zinc-50/50 border border-zinc-200 rounded-xl px-4 py-3 outline-0 focus:bg-white focus:border-amber-400 focus:ring-4 focus:ring-amber-500/10 text-zinc-800 font-semibold transition-all resize-none"
+                    rows={3}
+                    placeholder="Masukkan Lokasi Toko"
+                    value={formState.lokasi_toko}
+                    onChange={handleChange}
+                ></textarea>
+            </label>
+        </div>
 
-        <label htmlFor="kontak" className="flex flex-col space-y-1">
-          <span className="text-sm">Kontak</span>
-          <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm">
-            <input
-              type="text"
-              name="kontak"
-              id="kontak"
-              className="outline-0 w-full text-sm"
-              placeholder="Masukkan Kontak"
-              value={formState.kontak}
-              onChange={handleChange}
-              required
-            />
-          </div>
-        </label>
+        {/* Kontak Rekanan */}
+        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+            <h3 className="text-[13px] font-extrabold text-zinc-800 border-b border-zinc-100 pb-2 mb-1 flex items-center gap-2">
+                <span className="text-blue-500">📞</span> Kontak Rekanan
+            </h3>
 
-        <label htmlFor="komisi_nominal" className="flex flex-col space-y-1">
-          <span className="text-sm">Komisi (Pilih salah satu)</span>
-          <div className="grid grid-cols-2 gap-7">
-            <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm space-x-1">
-              <p className="text-sm">Rp</p>
-              <input
-                type="number"
-                name="komisi_nominal"
-                id="komisi_nominal"
-                className="outline-0 w-full text-sm text-center"
-                placeholder="2500"
-                min="0"
-                step="1"
-                value={formState.komisi_nominal}
-                onChange={handleChange}
-              />
+            <div className="grid grid-cols-2 gap-4">
+                <label htmlFor="pemilik" className="flex flex-col space-y-1.5 focus-within:text-blue-600 transition-colors">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1">Nama Pemilik</span>
+                    <input
+                        type="text"
+                        name="pemilik"
+                        id="pemilik"
+                        className="bg-zinc-50/50 border border-zinc-200 rounded-xl px-4 py-3 outline-0 focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 text-zinc-800 font-semibold transition-all"
+                        placeholder="Nama Pemilik Toko"
+                        value={formState.pemilik}
+                        onChange={handleChange}
+                        required
+                    />
+                </label>
+
+                <label htmlFor="kontak" className="flex flex-col space-y-1.5 focus-within:text-blue-600 transition-colors">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1">No. WhatsApp</span>
+                    <input
+                        type="text"
+                        name="kontak"
+                        id="kontak"
+                        className="bg-zinc-50/50 border border-zinc-200 rounded-xl px-4 py-3 outline-0 focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-500/10 text-zinc-800 font-semibold transition-all"
+                        placeholder="Kontak"
+                        value={formState.kontak}
+                        onChange={handleChange}
+                        required
+                    />
+                </label>
             </div>
-            <div className="bg-white py-3 px-3 rounded-lg flex items-center shadow-sm space-x-1">
-              <input
-                type="number"
-                name="komisi_persen"
-                id="komisi_persen"
-                className="outline-0 w-full text-sm text-center"
-                placeholder="10"
-                min="0"
-                step="1"
-                value={formState.komisi_persen}
-                onChange={handleChange}
-              />
-              <p className="text-sm">%</p>
-            </div>
-          </div>
-        </label>
+        </div>
 
-        <div className="flex flex-col space-y-4">
+        {/* Komisi */}
+        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+            <h3 className="text-[13px] font-extrabold text-zinc-800 border-b border-zinc-100 pb-2 mb-1 flex items-center gap-2">
+                <span className="text-emerald-500">🤝</span> Kesepakatan Komisi
+            </h3>
+            
+            <div className="flex flex-col space-y-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1 mb-1">Pilih Salah Satu Metode Komisi</span>
+                <div className="grid grid-cols-2 gap-4">
+                    <label htmlFor="komisi_nominal" className="flex flex-col focus-within:text-emerald-600 transition-colors">
+                        <div className="bg-zinc-50/50 border border-zinc-200 rounded-xl px-3 flex items-center focus-within:bg-white focus-within:border-emerald-400 focus-within:ring-4 focus-within:ring-emerald-500/10 transition-all overflow-hidden h-[46px]">
+                            <p className="text-[11px] font-bold text-zinc-400 mr-2 shrink-0">Rp</p>
+                            <input
+                                type="number"
+                                name="komisi_nominal"
+                                id="komisi_nominal"
+                                className="w-full bg-transparent outline-0 text-zinc-800 font-bold tracking-tight h-full text-left"
+                                placeholder="Nominal"
+                                min="0"
+                                step="1"
+                                value={formState.komisi_nominal}
+                                onChange={handleChange}
+                            />
+                        </div>
+                    </label>
+
+                    <label htmlFor="komisi_persen" className="flex flex-col focus-within:text-indigo-600 transition-colors">
+                        <div className="bg-zinc-50/50 border border-zinc-200 rounded-xl pl-4 pr-3 flex items-center focus-within:bg-white focus-within:border-indigo-400 focus-within:ring-4 focus-within:ring-indigo-500/10 transition-all overflow-hidden h-[46px]">
+                            <input
+                                type="number"
+                                name="komisi_persen"
+                                id="komisi_persen"
+                                className="w-full bg-transparent outline-0 text-zinc-800 font-bold tracking-tight h-full text-right pr-2"
+                                placeholder="Persen"
+                                min="0"
+                                step="1"
+                                value={formState.komisi_persen}
+                                onChange={handleChange}
+                            />
+                            <p className="text-[14px] font-bold text-zinc-500 shrink-0">%</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        {/* Action Buttons for Form */}
+        <div className="grid grid-cols-2 gap-4 pt-2">
+          <Link href="/produk/konsinyasi" className="w-full h-full">
+            <button
+              type="button"
+              className="w-full h-full flex items-center justify-center bg-zinc-50 text-zinc-600 hover:bg-zinc-100 border border-zinc-200 rounded-xl py-3.5 font-bold transition-colors active:scale-95 text-[14px]"
+            >
+              Kembali
+            </button>
+          </Link>
+          <button
+            type="submit"
+            disabled={isSaving}
+            className="w-full bg-gradient-to-br from-[#FFCA40] to-[#f4b81b] text-zinc-900 border border-amber-300 rounded-xl py-3.5 font-extrabold shadow-md shadow-amber-500/20 active:scale-95 transition-all text-[14px] outline-none tracking-tight disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isSaving ? "Menyimpan..." : "Simpan Profil Toko"}
+          </button>
+        </div>
+      </form>
+
+      {/* Pembatas Elegan */}
+      <div className="w-full flex items-center justify-center py-2">
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-zinc-200 to-transparent"></div>
+      </div>
+
+      {/* Titipan Lists Section */}
+      <div className="flex flex-col space-y-6">
           {resolvedStoreId && (
             <Link href={titipUrl}>
-              <div className="bg-[#FFCA40] rounded-lg text-sm shadow-sm p-3 text-center">
-                <p>Titip Barang Baru +</p>
+              <div className="group relative block active:scale-[0.98] transition-all duration-200">
+                <div className="absolute inset-0 bg-amber-400 rounded-2xl blur-md opacity-40 group-hover:opacity-60 transition-opacity"></div>
+                <div className="relative bg-gradient-to-tr from-[#FFCA40] to-[#fce07e] rounded-2xl shadow-xl shadow-amber-500/10 p-4 border border-amber-300 flex items-center justify-center space-x-2">
+                  <span className="text-xl">📦</span>
+                  <p className="font-extrabold text-zinc-900 tracking-tight text-[15px]">Titip Barang Baru +</p>
+                </div>
               </div>
             </Link>
           )}
 
-          <div className="bg-white p-3 text-sm rounded-lg shadow-sm space-y-3">
-            <p className="text-green-500 font-semibold text-center">Aktif</p>
-            <div className="space-y-5">
+          {/* List Titipan Aktif */}
+          <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 space-y-4">
+            <div className="flex items-center space-x-2 border-b border-zinc-100 pb-2">
+                <span className="relative flex h-3 w-3">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                </span>
+                <p className="text-emerald-600 font-extrabold text-[15px]">Titipan Sedang Berjalan</p>
+            </div>
+
+            <div className="space-y-4">
             {activeTitipan.length === 0 ? (
-              <p className="text-zinc-400 text-center">Tidak Ada Data</p>
+              <div className="bg-zinc-50 border border-zinc-100 rounded-xl p-4 text-center">
+                <p className="text-zinc-500 text-[13px] font-medium">Brakas masih kosong, belum ada barang titipan.</p>
+              </div>
             ) : (
               activeTitipan.map((item) => (
-                <div className="flex w-full space-x-3">
-                  <div className="w-27 relative h-20 rounded-2xl">
-                    <Image src="/assets/image/ubi-ungu.jpg" alt="toko konsinyasi" fill className="rounded-xl object-cover" />
+                <div key={item.id} className="flex bg-white border border-zinc-100 hover:border-amber-100 shadow-sm shadow-zinc-200/20 rounded-xl p-3 space-x-4 transition-all hover:shadow-md">
+                  <div className="w-20 sm:w-24 relative h-20 sm:h-24 rounded-xl overflow-hidden shrink-0 border border-zinc-100 shadow-sm">
+                    <Image src="/assets/image/ubi-ungu.jpg" alt="produk" fill className="object-cover" />
                   </div>
-                  <div
-                    key={item.id}
-                    className="text-sm flex flex-col w-full"
-                  >
-                    <p>Produk : <b>{item.produkNama}</b></p>
-                    <p>Jumlah : {item.stokTitip}</p>
-                    <p>Estimasi : {item.estimasi}</p>
+                  <div className="flex flex-col justify-between w-full py-0.5">
+                    <div>
+                        <p className="font-extrabold text-zinc-800 text-[14px] leading-tight mb-1">{item.produkNama}</p>
+                        <div className="flex items-center text-[12px] font-medium text-zinc-500 mb-0.5">
+                            <span className="w-4 inline-block text-center mr-1">📦</span>Sisa Stok: <b className="text-zinc-800 ml-1">{item.stokTitip - (item.soldQuantity || 0)} pcs</b>
+                        </div>
+                        <div className="flex items-center text-[11px] text-zinc-400">
+                            <span className="w-4 inline-block text-center mr-1">Tgl:</span>{item.estimasi}
+                        </div>
+                    </div>
                     <button
                       type="button"
                       onClick={() => handleOpenCompleteModal(item)}
-                      className="mt-1 text-sm text-white bg-green-500 rounded py-1"
+                      className="mt-2 w-full active:scale-95 transition-transform text-[12px] font-bold text-white bg-gradient-to-r from-emerald-400 to-emerald-500 border border-emerald-400 shadow-sm shadow-emerald-500/20 rounded-lg py-1.5 flex items-center justify-center space-x-1"
                     >
-                      Hitung Penjualan
+                      <span>Bayar / Hitung Penjualan</span>
                     </button>
                   </div>
                 </div>
@@ -340,120 +431,189 @@ export default function DetailTokoKon({ storeId }: Props) {
             </div>
           </div>
 
-          <div className="bg-white p-3 text-sm rounded-lg shadow-sm space-y-3">
-            <p className="text-red-500 font-semibold text-center">Selesai</p>
+          {/* List Titipan Selesai */}
+          <div className="bg-zinc-50 p-4 sm:p-5 rounded-2xl border border-zinc-200 space-y-4">
+            <div className="flex items-center space-x-2 border-b border-zinc-200/80 pb-2">
+                <span className="relative flex h-3 w-3">
+                    <span className="relative inline-flex rounded-full h-3 w-3 bg-zinc-400"></span>
+                </span>
+                <p className="text-zinc-600 font-extrabold text-[15px]">Riwayat Titipan Selesai</p>
+            </div>
+
             {selesaiTitipan.length === 0 ? (
-              <p className="text-zinc-400 text-center">Tidak Ada Data</p>
+              <p className="text-zinc-400 text-center text-[13px] font-medium py-2">Belum ada riwayat laku.</p>
             ) : (
-              selesaiTitipan.map((item) => (
-                <div className="flex w-full space-x-3 border-b pb-3 border-zinc-400">
-                  <div className="w-20 relative h-20 rounded-2xl">
-                    <Image src="/assets/image/ubi-ungu.jpg" alt="toko konsinyasi" fill className="rounded-xl object-cover" />
+              <div className="space-y-3">
+              {selesaiTitipan.map((item) => (
+                <div key={item.id} className="flex bg-white rounded-xl p-3 border border-zinc-200 shadow-sm space-x-3 opacity-90">
+                  <div className="w-16 relative h-16 rounded-xl overflow-hidden shrink-0 grayscale opacity-80">
+                    <Image src="/assets/image/ubi-ungu.jpg" alt="produk" fill className="object-cover" />
                   </div>
-                <div key={item.id} className=" text-sm space-y-1">
-                  <p className="font-semibold text-zinc-700">{item.produkNama}</p>
-                  {item.soldQuantity != null && <p>Terjual : {item.soldQuantity}</p>}
-                  {item.remainingStock != null && <p>Sisa : {item.remainingStock}</p>}
-                  <p>Estimasi : {item.estimasi}</p>
-                  {item.netRevenue != null && (
-                    <p>Duit Masuk : <b>{formatCurrency(item.netRevenue)}</b></p>
-                  )}
-                  {item.komisiAmount != null && (
-                    <p>Komisi Consigne : <b>{formatCurrency(item.komisiAmount)}</b></p>
-                  )}
+                  <div className="flex flex-col w-full">
+                    <p className="font-bold text-zinc-700 text-[13px] leading-tight mb-1">{item.produkNama}</p>
+                    
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-zinc-500 mb-2">
+                        {item.soldQuantity != null && <div>Telah Laku: <b className="text-zinc-700">{item.soldQuantity}</b></div>}
+                        {item.remainingStock != null && <div>Dikembalikan: <b className="text-zinc-700">{item.remainingStock}</b></div>}
+                        <div className="col-span-2 text-[10px] text-zinc-400">Tgl: {item.estimasi}</div>
+                    </div>
+
+                    <div className="bg-zinc-50 rounded bg-opacity-50 p-1.5 flex flex-col space-y-0.5 text-[11px]">
+                        {item.komisiAmount != null && (
+                            <div className="flex justify-between w-full">
+                                <span className="text-zinc-500">Bayar Komisi:</span>
+                                <span className="font-medium text-orange-500">{formatCurrency(item.komisiAmount)}</span>
+                            </div>
+                        )}
+                        {item.netRevenue != null && (
+                            <div className="flex justify-between w-full border-t border-zinc-200 pt-0.5 mt-0.5">
+                                <span className="font-bold text-zinc-600 text-[12px]">Total Masuk (+):</span>
+                                <span className="font-extrabold text-emerald-600 text-[12px]">{formatCurrency(item.netRevenue)}</span>
+                            </div>
+                        )}
+                    </div>
+                  </div>
                 </div>
-                </div>
-              ))
+              ))}
+              </div>
             )}
           </div>
-        </div>
+      </div>
 
-        <div className="grid grid-cols-2 gap-7 mt-3">
-          <Link href="/produk/konsinyasi" className="w-full">
-            <button
-              type="button"
-              className="bg-transparent border w-full active:bg-[#ffc9c9] active:text-zinc-600 border-red-600 rounded py-3 text-sm shadow-sm text-red-600"
-            >
-              Batal
-            </button>
-          </Link>
-          <button
-            type="submit"
-            disabled={isSaving}
-            className="bg-[#FFCA40] active:bg-[#fbbd21] border border-zinc-600 rounded py-3 text-sm shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {isSaving ? "Menyimpan..." : "Simpan"}
-          </button>
-        </div>
-      </form>
       {modalOpen && selectedTitipan && (
-        <div className="fixed inset-0 text-zinc-700 bg-black/40 backdrop-blur-sm flex items-center justify-center z-40 px-3 pb-6">
-          <div className="bg-white w-full max-w-sm rounded-2xl shadow-xl p-4 space-y-4">
+        <div className="fixed inset-0 text-zinc-700 bg-black/50 backdrop-blur-md flex items-center justify-center z-50 px-5 pb-6 animate-in fade-in duration-200">
+          <div className="bg-white w-full max-w-sm rounded-[24px] shadow-2xl overflow-hidden p-1 flex flex-col scale-100 animate-in zoom-in-95 duration-200">
             {modalStep === "form" && (
-              <>
-                <div className="flex justify-between items-center">
-                  <p className="font-semibold text-sm">Hitung Penjualan Penitipan</p>
+              <div className="bg-white rounded-[20px] p-5">
+                <div className="flex justify-between items-center mb-4">
+                  <p className="font-extrabold text-[16px] text-zinc-800">Hitung & Bayaran 💰</p>
                   <button
                     type="button"
                     onClick={closeModal}
-                    className="text-xs text-zinc-500"
+                    className="w-8 h-8 flex items-center justify-center bg-zinc-100 text-zinc-500 hover:text-red-500 rounded-full transition-colors font-bold"
                   >
                     ✕
                   </button>
                 </div>
-                <div className="text-xs bg-[#F4F7FE] rounded-lg p-3 space-y-1">
-                  <p>
-                    Produk : <b>{selectedTitipan.produkNama}</b>
-                  </p>
-                  <p>Stok Dititipkan : {selectedTitipan.stokTitip}</p>
-                  <p>Estimasi : {selectedTitipan.estimasi}</p>
+
+                <div className="bg-amber-50 border border-amber-100 rounded-xl p-3.5 space-y-1 mb-5">
+                  <p className="text-[13px] text-amber-800 font-bold mb-2 border-b border-amber-200 pb-1">{selectedTitipan.produkNama}</p>
+                  <div className="flex justify-between text-[12px] text-amber-700">
+                      <span>Total Stok Titip:</span>
+                      <strong className="text-[14px]">{selectedTitipan.stokTitip} Pcs</strong>
+                  </div>
+                  <div className="flex justify-between text-[11px] text-amber-600/80">
+                      <span>{selectedTitipan.estimasi}</span>
+                  </div>
                 </div>
-                <form onSubmit={handleCompleteTitipan} className="space-y-3">
-                  <label className="text-sm flex flex-col space-y-1 ">
-                    <span>Jumlah Terjual</span>
-                    <input
-                      type="number"
-                      min={1}
-                      max={selectedTitipan.stokTitip}
-                      className="bg-[#F4F7FE] rounded-lg px-3 py-2 text-zinc-700 outline-0 text-sm"
-                      placeholder="Masukkan jumlah terjual"
-                      value={soldInput}
-                      onChange={(ev) => setSoldInput(ev.target.value)}
-                    />
+
+                <form onSubmit={handleCompleteTitipan} className="space-y-5">
+                  <label className="flex flex-col space-y-2 focus-within:text-emerald-600 transition-colors">
+                    <span className="text-[12px] font-bold uppercase tracking-widest text-zinc-500 ml-1">Laku Berapa Pcs?</span>
+                    <div className="bg-zinc-50 border border-zinc-200 focus-within:bg-white focus-within:border-emerald-400 focus-within:ring-4 focus-within:ring-emerald-500/10 rounded-xl px-4 flex items-center transition-all overflow-hidden h-[54px]">
+                        <input
+                        type="number"
+                        min={0}
+                        max={selectedTitipan.stokTitip}
+                        className="bg-transparent w-full text-zinc-800 outline-0 font-extrabold text-lg text-center"
+                        placeholder="0"
+                        value={soldInput}
+                        onChange={(ev) => setSoldInput(ev.target.value)}
+                        />
+                    </div>
                   </label>
+
+                  {/* Opsi Sisa Stok (Hanya jika ada sisa) */}
+                  {Number(soldInput || 0) > 0 && Number(soldInput || 0) < selectedTitipan.stokTitip && (
+                      <div className="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+                        <p className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Penanganan Sisa ({selectedTitipan.stokTitip - Number(soldInput || 0)} Pcs)</p>
+                        
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setSisaAction("kembali")}
+                            className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${sisaAction === 'kembali' ? 'bg-blue-50 border-blue-500 text-blue-700 shadow-sm' : 'bg-white border-zinc-100 text-zinc-500 opacity-60'}`}
+                          >
+                            <span className="text-lg">🎒</span>
+                            <span className="text-[10px] font-black uppercase mt-1">Balikin ke Induk</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => setSisaAction("buang")}
+                            className={`flex flex-col items-center justify-center p-3 rounded-xl border-2 transition-all ${sisaAction === 'buang' ? 'bg-rose-50 border-rose-500 text-rose-700 shadow-sm' : 'bg-white border-zinc-100 text-zinc-500 opacity-60'}`}
+                          >
+                            <span className="text-lg">🗑️</span>
+                            <span className="text-[10px] font-black uppercase mt-1">Buang (Rugi)</span>
+                          </button>
+                        </div>
+                        
+                        <p className="text-[10px] text-center font-medium text-zinc-400 italic leading-relaxed">
+                          {sisaAction === "kembali" 
+                            ? "*Sisa barang akan otomatis masuk kembali ke stok POS Anda." 
+                            : "*Sisa barang akan dianggap kerugian dan tidak masuk stok."}
+                        </p>
+                      </div>
+                    )}
+
                   <button
                     type="submit"
                     disabled={isCompleting}
-                    className="w-full bg-[#FFCA40] text-sm rounded-lg py-2 border border-zinc-600 disabled:opacity-60"
+                    className="w-full bg-gradient-to-r from-emerald-400 to-emerald-500 text-zinc-900 border border-emerald-300 shadow-lg shadow-emerald-500/30 rounded-xl py-3.5 font-extrabold text-[15px] active:scale-95 transition-all disabled:opacity-60"
                   >
-                    {isCompleting ? "Menyimpan..." : "Masukkan"}
+                    {isCompleting ? "Memproses..." : "Konfirmasi & Hitung"}
                   </button>
                 </form>
-              </>
+              </div>
             )}
 
             {modalStep === "success" && hasilPenjualan && (
-              <div className="space-y-4 text-sm text-center">
-                <div className="w-12 h-12 mx-auto rounded-full bg-green-100 flex items-center justify-center">
-                  <span className="text-green-600 text-2xl">✓</span>
+              <div className="bg-white rounded-[20px] p-6 space-y-6 text-center">
+                <div className="w-16 h-16 mx-auto rounded-full bg-emerald-100 flex items-center justify-center -mt-2 border-4 border-white shadow-lg">
+                  <div className="animate-ping absolute w-16 h-16 rounded-full bg-emerald-200 opacity-50"></div>
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" className="w-8 h-8 text-emerald-600 z-10">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+                  </svg>
                 </div>
+
                 <div>
-                  <p className="font-semibold">Data Penjualan Berhasil Disimpan</p>
-                  <div className="text-left text-xs bg-[#F4F7FE] rounded-lg p-3 space-y-1 mt-3">
-                    <p>
-                      Duit Masuk : <b>{formatCurrency(hasilPenjualan.net)}</b>
-                    </p>
-                    <p>
-                      Komisi Consigne : <b>{formatCurrency(hasilPenjualan.komisi)}</b>
-                    </p>
+                  <h3 className="font-extrabold text-[18px] text-zinc-800 mb-1">Berhasil Diselesaikan!</h3>
+                  <p className="text-[12px] text-zinc-500">Detail rincian tagihan toko & pendapatanmu.</p>
+                  
+                  {/* Digital Receipt / Struk */}
+                  <div className="text-left text-[12px] bg-[url('/assets/image/receipt-bg.png')] bg-zinc-50 rounded-xl p-4 mt-5 space-y-2 border border-zinc-200 shadow-inner relative overflow-hidden">
+                    <div className="absolute -left-2 top-1/2 w-4 h-4 bg-white rounded-full"></div>
+                    <div className="absolute -right-2 top-1/2 w-4 h-4 bg-white rounded-full"></div>
+                    <div className="absolute left-2 right-2 top-1/2 h-0 border-t border-dashed border-zinc-300"></div>
+
+                    <div className="flex justify-between w-full pb-3 text-zinc-600">
+                        <span>Ongkos Komisi Toko</span>
+                        <strong className="text-orange-600">{formatCurrency(hasilPenjualan.komisi)}</strong>
+                    </div>
+
+                    {/* Tampilkan Kerugian jika ada */}
+                    {selectedTitipan.stokTitip - Number(soldInput) > 0 && sisaAction === "buang" && (
+                        <div className="flex justify-between w-full pb-3 text-zinc-600 border-t border-zinc-100 pt-3">
+                            <span className="flex items-center gap-1.5 font-bold text-rose-500">
+                                🗑️ Kerugian (Dibuang)
+                            </span>
+                            <strong className="text-rose-600">-{formatCurrency((selectedTitipan.stokTitip - Number(soldInput)) * Number(selectedTitipan.hargaJual || 0))}</strong>
+                        </div>
+                    )}
+
+                    <div className="flex items-center justify-between w-full pt-4 border-t border-dashed border-zinc-300">
+                        <span className="font-extrabold text-zinc-800 text-[14px]">Uang Masuk ke JITU</span>
+                        <strong className="text-[18px] leading-none font-black text-emerald-600">{formatCurrency(hasilPenjualan.net)}</strong>
+                    </div>
                   </div>
                 </div>
+
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="w-full bg-[#FFCA40] text-sm rounded-lg py-2 border border-zinc-600"
+                  className="w-full bg-zinc-800 hover:bg-zinc-700 text-white rounded-xl py-3.5 font-bold shadow-md active:scale-95 transition-all text-[14px]"
                 >
-                  Selesai
+                  Tutup & Kembali
                 </button>
               </div>
             )}

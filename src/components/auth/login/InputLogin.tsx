@@ -22,6 +22,13 @@ export default function InputLogin() {
   const [isActivated, setIsActivated] = useState(false);
 
   useEffect(() => {
+    // Check if already logged in
+    const token = window.localStorage.getItem(AUTH_TOKEN_KEY);
+    if (token) {
+      router.replace("/dashboard");
+      return;
+    }
+
     let storedId = window.localStorage.getItem("jitu_device_id");
     if (!storedId) {
       storedId = "dev_" + Math.random().toString(36).substring(2, 15);
@@ -33,7 +40,7 @@ export default function InputLogin() {
     if (activatedStatus === "true") {
       setIsActivated(true);
     }
-  }, []);
+  }, [router]);
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();

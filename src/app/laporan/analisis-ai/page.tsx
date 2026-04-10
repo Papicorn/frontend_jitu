@@ -243,23 +243,67 @@ export default function AIAnalysisPage() {
   };
 
   const handleSpeak = () => {
+    if (typeof window === "undefined") return;
+
     if (isSpeaking) {
-      window.speechSynthesis.cancel();
+      const players = document.querySelectorAll("audio[data-tts]");
+      players.forEach((p: any) => {
+        p.pause();
+        p.src = ""; // Clear src to stop loading
+      });
       setIsSpeaking(false);
       return;
     }
 
-    const textToSpeak = `Halo bos JITU! Ini ringkasan buat kamu. ${personalNote}. Jam teramai toko kamu ada di jam ${peakHour || 'yang belum terdeteksi'}. Tetap semangat ya!`;
-    const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utterance.lang = "id-ID";
-    utterance.rate = 1.0;
-    utterance.pitch = 1.0;
+    const fullText = `Halo bos JITU! Ini ringkasan buat kamu. ${personalNote}. Tetap semangat ya!`;
+    
+    // Fungsi untuk memecah teks menjadi potongan kecil (~180 karakter)
+    const chunks: string[] = [];
+    const sentences = fullText.split(/[.!?]\s+/);
+    let currentChunk = "";
 
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
+    sentences.forEach((sentence) => {
+      if ((currentChunk + sentence).length < 180) {
+        currentChunk += sentence + ". ";
+      } else {
+        if (currentChunk) chunks.push(currentChunk.trim());
+        currentChunk = sentence + ". ";
+      }
+    });
+    if (currentChunk) chunks.push(currentChunk.trim());
 
-    setIsSpeaking(true);
-    window.speechSynthesis.speak(utterance);
+    if (chunks.length === 0) return;
+
+    let chunkIndex = 0;
+
+    const playNextChunk = () => {
+      if (chunkIndex >= chunks.length) {
+        setIsSpeaking(false);
+        return;
+      }
+
+      const text = chunks[chunkIndex];
+      const url = `/api/tts?text=${encodeURIComponent(text)}`;
+      const audio = new Audio(url);
+      audio.setAttribute("data-tts", "true");
+
+      audio.onplay = () => setIsSpeaking(true);
+      audio.onended = () => {
+        chunkIndex++;
+        playNextChunk();
+      };
+      audio.onerror = () => {
+        console.error("Audio error on chunk", chunkIndex);
+        setIsSpeaking(false);
+      };
+
+      audio.play().catch((err) => {
+        console.error("Playback failed:", err);
+        setIsSpeaking(false);
+      });
+    };
+
+    playNextChunk();
   };
 
   const insight = insights[step];
@@ -663,7 +707,7 @@ export default function AIAnalysisPage() {
 
             {/* AI Personal Message / Closing Note */}
             {personalNote && (
-              <div className="mt-4 mb-6 relative group active:scale-[0.98] transition-all duration-200">
+              <div className="mt-4 mb-6 relative group transition-all duration-200">
                 <div className="absolute -inset-1 bg-gradient-to-r from-amber-200 to-orange-200 rounded-3xl blur opacity-25 group-hover:opacity-40 transition duration-1000 group-hover:duration-200" />
                 <div className="relative bg-white border border-amber-100 rounded-3xl p-6 shadow-sm overflow-hidden">
                   <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
@@ -671,7 +715,7 @@ export default function AIAnalysisPage() {
                   </div>
                   <div className="relative z-10 flex flex-col">
                     <div className="flex items-center gap-3 mb-4">
-                      <div className="w-10 h-s10 bg-amber-400 rounded-2xl flex items-center justify-center shadow-inner">
+                      <div className="w-10 h-10 bg-amber-400 rounded-2xl flex items-center justify-center shadow-inner">
                         <span className="text-[18px]">!</span>
                       </div>
                       <div>
@@ -679,7 +723,10 @@ export default function AIAnalysisPage() {
                         <p className="text-[10px] font-bold text-amber-500">Pesan khusus untuk Anda</p>
                       </div>
                       <button
-                        onClick={handleSpeak}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleSpeak();
+                        }}
                         className={`ml-auto w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${isSpeaking ? 'bg-zinc-950 text-amber-400 scale-110 shadow-lg shadow-zinc-200' : 'bg-zinc-50 text-zinc-400 hover:bg-zinc-100'}`}
                       >
                         {isSpeaking ? (

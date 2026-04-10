@@ -3,12 +3,12 @@
  * Gunakan file .env.local untuk mengubah nilai variabel ini saat development.
  */
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://192.168.1.3:5000";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://be.jitubisnis.my.id";
 
 export const CONFIG = {
   // Base URL untuk API Backend
   API_URL: API_BASE_URL,
-  
+
   // Endpoint spesifik
   ENDPOINTS: {
     LOGIN: `${API_BASE_URL}/api/login`,

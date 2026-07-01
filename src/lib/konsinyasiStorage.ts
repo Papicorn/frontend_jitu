@@ -148,9 +148,9 @@ export type SelesaikanTitipanPayload = {
   grossRevenue: number;
   netRevenue: number;
   komisiAmount: number;
-  remainingStockAction: "kembali" | "buang";
-  lossAmount: number;
-  lossQuantity: number;
+  remainingStockAction?: "kembali" | "buang";
+  lossAmount?: number;
+  lossQuantity?: number;
 };
 
 export function selesaikanTitipan(id: string, payload: SelesaikanTitipanPayload) {
@@ -170,9 +170,9 @@ export function selesaikanTitipan(id: string, payload: SelesaikanTitipanPayload)
       netRevenue: payload.netRevenue,
       komisiAmount: payload.komisiAmount,
       remainingStock: remaining,
-      remainingStockAction: payload.remainingStockAction,
-      lossAmount: payload.lossAmount,
-      lossQuantity: payload.lossQuantity,
+      remainingStockAction: payload.remainingStockAction ?? "kembali",
+      lossAmount: payload.lossAmount ?? 0,
+      lossQuantity: payload.lossQuantity ?? 0,
       updated_at: waktuSekarang(),
     };
   });

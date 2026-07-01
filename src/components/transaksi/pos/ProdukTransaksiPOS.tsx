@@ -268,7 +268,7 @@ function simpanTransaksiPOS(transaksi: PosTransaksi) {
       )}
 
       {/* Grid Katalog Produk */}
-      <div className="grid grid-cols-3 gap-3 md:gap-4">
+      <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-4">
         {filteredProdukList.filter((p) => p.stok != 0 ).length > 0 ? (
           filteredProdukList.filter((p) => p.stok != 0).map((p) => (
             <label key={p.id} htmlFor={`produk-${p.id}`} className="block relative cursor-pointer group">
@@ -319,7 +319,7 @@ function simpanTransaksiPOS(transaksi: PosTransaksi) {
             </div>
           </label>
         ))) : (
-          <div className="col-span-3 text-center text-zinc-500 py-6 text-[13px] bg-zinc-50 rounded-xl border border-zinc-200">
+          <div className="col-span-full text-center text-zinc-500 py-6 text-[13px] bg-zinc-50 rounded-xl border border-zinc-200">
             Seluruh stok produk kosong.<br /><Link href="/produk/pos" className="text-amber-600 font-extrabold mt-1 inline-block hover:underline">Tambah stok di sini</Link>
           </div>
         )}

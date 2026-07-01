@@ -34,7 +34,7 @@ export default function Welcomer() {
 
     return (
         <div className="w-full relative z-20 -mt-8">
-            <div id="tutorial-welcomer" className="bg-white/95 backdrop-blur-md shadow-[0_15px_40px_rgba(0,0,0,0.06)] rounded-[2rem] p-5 border border-white/50 flex items-center justify-between relative overflow-hidden">
+            <div id="tutorial-welcomer" className="bg-white/95 backdrop-blur-md shadow-[0_15px_40px_rgba(0,0,0,0.06)] rounded-[2rem] p-6 border border-white/50 flex items-center justify-between relative overflow-hidden">
                 <nav className="flex items-center gap-4 relative z-10">
                     <div className="flex flex-col">
                         <span className="text-[10px] text-zinc-400 font-extrabold uppercase tracking-widest mb-0.5">Hello, Boss!</span>

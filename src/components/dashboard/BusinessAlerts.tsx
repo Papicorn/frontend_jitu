@@ -85,24 +85,24 @@ export default function BusinessAlerts() {
     if (alerts.length === 0 && !isTutorialActive) return null;
 
     return (
-        <div id="tutorial-alerts" className="w-full mt-2 mb-6 animate-in fade-in slide-in-from-top-4 duration-500">
-            <div className="flex items-center justify-between mb-3 px-1">
-                <h3 className="text-[14px] font-black text-zinc-900 tracking-tight flex items-center gap-2">
-                    <span className="flex h-2 w-2 rounded-full bg-red-500 animate-pulse"></span>
+        <div id="tutorial-alerts" className="w-full animate-in fade-in slide-in-from-top-4 duration-500">
+            <div className="flex items-center justify-between mb-4 px-1">
+                <h3 className="text-[16px] font-black text-zinc-900 tracking-tight flex items-center gap-2">
+                    <span className="flex h-2 w-2 rounded-full bg-red-500 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.5)]"></span>
                     Pemberitahuan Bisnis
                 </h3>
-                <span className="text-[10px] font-bold text-zinc-400">{alerts.length} Tindakan</span>
+                <span className="text-[10px] font-black text-red-500 bg-red-50 px-2.5 py-1 rounded-full uppercase tracking-widest border border-red-200/20">{alerts.length} Tindakan</span>
             </div>
 
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-3">
                 {alerts.length === 0 ? (
-                    <div className="bg-white border border-dashed border-zinc-200 rounded-2xl p-5 text-center flex flex-col items-center justify-center opacity-60">
-                         <div className="w-10 h-10 bg-zinc-50 rounded-full flex items-center justify-center mb-2">
-                             <span className="text-lg">✅</span>
+                    <div className="bg-white rounded-[2rem] p-6 shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-zinc-100 text-center flex flex-col items-center justify-center py-10">
+                         <div className="w-12 h-12 bg-zinc-50 rounded-2xl flex items-center justify-center mb-3 border border-zinc-100">
+                             <span className="text-xl">✅</span>
                          </div>
-                         <p className="text-[12px] font-bold text-zinc-600">Semua Masih Aman!</p>
-                         <p className="text-[10px] text-zinc-400">Peringatan akan muncul otomatis di sini.</p>
-                         <span className="mt-2 text-[8px] font-bold text-amber-500 uppercase tracking-widest bg-amber-50 px-2 py-0.5 rounded-full">Preview Tutorial</span>
+                         <p className="text-[13px] font-extrabold text-zinc-800">Semua Masih Aman!</p>
+                         <p className="text-[11px] text-zinc-400 mt-1 max-w-[200px]">Peringatan stok dan jatuh tempo akan muncul otomatis di sini.</p>
+                         <span className="mt-3 text-[8px] font-bold text-amber-500 uppercase tracking-widest bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/20">Preview Tutorial</span>
                     </div>
                 ) : (
                     alerts.map((alert, i) => (

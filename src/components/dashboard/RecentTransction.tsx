@@ -17,6 +17,7 @@ const formatRupiah = (n: number) => `Rp${Number(n || 0).toLocaleString("id-ID")}
 export default function RecentTransaction() {
   const [dataHariIni, setDataHariIni] = useState<PosTransaksi[]>([]);
   const [titipanHariIni, setTitipanHariIni] = useState<TitipanEntry[]>([]);
+  const [formattedDate, setFormattedDate] = useState("");
 
   const loadData = () => {
     if (typeof window === "undefined") return;
@@ -46,6 +47,7 @@ export default function RecentTransaction() {
 
   useEffect(() => {
     loadData();
+    setFormattedDate(new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }));
     window.addEventListener("jitu-force-reload-pos", loadData);
     return () => window.removeEventListener("jitu-force-reload-pos", loadData);
   }, []);
@@ -68,15 +70,15 @@ export default function RecentTransaction() {
   return (
     <div id="tutorial-recent" className="w-full relative mx-auto">
       <div className="flex items-center justify-between mb-4 px-1">
-        <h3 className="text-[17px] font-black text-zinc-900 tracking-tight">Performa Hari Ini</h3>
+        <h3 className="text-[16px] font-black text-zinc-900 tracking-tight">Performa Hari Ini</h3>
         <span className="text-[10px] font-black text-amber-600 bg-amber-100/50 px-3 py-1.5 rounded-full uppercase tracking-widest border border-amber-200/30">
-          {new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })}
+          {formattedDate || "..."}
         </span>
       </div>
       
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-1 gap-4">
         {/* Widget Laba Bersih */}
-        <div id="tutorial-recent" className="bg-white rounded-[2.5rem] p-6 shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-zinc-100 relative overflow-hidden group">
+        <div id="tutorial-recent" className="bg-white rounded-[2rem] p-6 shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-zinc-100 relative overflow-hidden group">
           <div className="absolute -right-4 -top-4 w-20 h-20 bg-blue-500/5 rounded-full blur-xl group-hover:scale-150 transition-transform duration-700"></div>
           <div className="relative z-10 flex flex-col h-full">
             <div className="flex items-center gap-2 mb-4">
@@ -95,7 +97,7 @@ export default function RecentTransaction() {
         </div>
 
         {/* Widget Produk Terjual */}
-        <div className="bg-white rounded-[2.5rem] p-6 shadow-[0_15px_40_rgba(0,0,0,0.03)] border border-zinc-100 relative overflow-hidden group">
+        <div className="bg-white rounded-[2rem] p-6 shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-zinc-100 relative overflow-hidden group">
           <div className="absolute -right-4 -top-4 w-20 h-20 bg-emerald-500/5 rounded-full blur-xl group-hover:scale-150 transition-transform duration-700"></div>
           <div className="relative z-10 flex flex-col h-full">
             <div className="flex items-center gap-2 mb-4">

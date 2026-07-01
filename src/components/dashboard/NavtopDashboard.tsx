@@ -50,8 +50,8 @@ export default function NavtopDashboard({ title, showBackButton = false, backUrl
 
   return (
     <>
-      <div id="tutorial-navtop" className="bg-gradient-to-r from-[#FBCA24] to-[#FBBF24] w-full pt-4 pb-5 rounded-b-[1.5rem] shadow-[0_4px_20px_rgba(251,202,36,0.1)] relative">
-        <div className="w-full max-w-[430px] px-5 mx-auto flex items-center justify-between relative z-10">
+      <div id="tutorial-navtop" className="bg-gradient-to-r from-[#FBCA24] to-[#FBBF24] w-full pt-4 pb-5 rounded-b-[1.5rem] md:rounded-none shadow-[0_4px_20px_rgba(251,202,36,0.1)] relative">
+        <div className="w-full max-w-[430px] sm:max-w-[720px] lg:max-w-none lg:px-8 px-5 mx-auto flex items-center justify-between relative z-10">
 
           <div className="flex items-center gap-3">
             {showBackButton && (

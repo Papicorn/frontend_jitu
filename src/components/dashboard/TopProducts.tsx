@@ -19,7 +19,7 @@ export default function TopProducts() {
     const loadData = () => {
         if (typeof window === "undefined") return;
         
-        // Load POS Transactions
+        // Load POS Transactions    
         try {
             const raw = window.localStorage.getItem(POS_TRANSAKSI_KEY);
             setPosTrx(raw ? JSON.parse(raw) : []);
@@ -70,15 +70,15 @@ export default function TopProducts() {
     const colors = ['text-amber-500', 'text-zinc-400', 'text-amber-700'];
 
     return (
-        <div id="tutorial-top-products" className="w-full mt-2 mb-8">
+        <div id="tutorial-top-products" className="w-full">
             <div className="flex items-center justify-between mb-4 px-1">
-                <h3 className="text-[15px] font-black text-zinc-900 tracking-tight flex items-center gap-2">
+                <h3 className="text-[16px] font-black text-zinc-900 tracking-tight flex items-center gap-2">
                    Produk Terlaris
                 </h3>
-                <span className="text-[10px] font-bold text-zinc-400">Total Akumulasi</span>
+                <span className="text-[10px] font-black text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full uppercase tracking-widest border border-amber-200/20">Total Akumulasi</span>
             </div>
 
-            <div className="bg-white rounded-[2.5rem] p-6 shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-zinc-100 flex flex-col gap-5">
+            <div className="bg-white rounded-[2rem] p-6 shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-zinc-100 flex flex-col gap-5">
                 {topThree.map((product, i) => (
                     <div key={product.id} className="flex items-center justify-between group transition-all">
                         <div className="flex items-center gap-4">
@@ -98,7 +98,7 @@ export default function TopProducts() {
                         <div className="flex flex-col items-end">
                             <div className={`h-1.5 w-16 bg-zinc-100 rounded-full overflow-hidden`}>
                                 <div 
-                                    className={`h-full ${i === 0 ? 'bg-amber-400' : 'bg-zinc-300'}`} 
+                                    className={`h-full ${i === 0 ? 'bg-amber-400' : 'bg-zinc-300' }`} 
                                     style={{ width: `${(product.totalQty / topThree[0].totalQty) * 100}%` }}
                                 ></div>
                             </div>

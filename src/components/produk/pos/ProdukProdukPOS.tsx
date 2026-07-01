@@ -110,7 +110,7 @@ export default function ProdukProdukPOS() {
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3">
         {hasData ? (
           produkList.map((p) => (
             <button
@@ -139,7 +139,7 @@ export default function ProdukProdukPOS() {
             </button>
           ))
         ) : (
-          <div className="text-xs font-semibold text-center text-zinc-400 col-span-3 py-12 bg-white rounded-2xl border border-zinc-200 border-dashed flex flex-col items-center justify-center gap-2">
+          <div className="text-xs font-semibold text-center text-zinc-400 col-span-full py-12 bg-white rounded-2xl border border-zinc-200 border-dashed flex flex-col items-center justify-center gap-2">
             <span className="text-3xl opacity-50 grayscale">📦</span>
             Belum ada produk yang ditambahkan.
           </div>

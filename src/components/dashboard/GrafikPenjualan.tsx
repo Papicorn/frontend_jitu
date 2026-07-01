@@ -98,15 +98,15 @@ export default function GrafikPenjualanDashboard() {
   const tickValues = Array.from({ length: ticks + 1 }, (_, i) => Math.round((max / ticks) * i));
 
   return (
-    <div id="tutorial-grafik" className="w-full mt-2">
+    <div id="tutorial-grafik" className="w-full">
       <div className="flex items-center justify-between mb-4 px-1">
-        <h3 className="text-[17px] font-black text-zinc-900 tracking-tight">Grafik Penjualan</h3>
+        <h3 className="text-[16px] font-black text-zinc-900 tracking-tight">Grafik Penjualan</h3>
         <div className="flex items-center gap-1.5 px-3 py-1.5 bg-zinc-100/50 rounded-full border border-zinc-200/50">
           <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
           <span className="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Grup Bulanan</span>
         </div>
       </div>
-      <div className="bg-white rounded-[2.5rem] shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-zinc-100 p-6 pt-8 group">
+      <div className="bg-white rounded-[2rem] shadow-[0_15px_40px_rgba(0,0,0,0.03)] border border-zinc-100 p-6 pt-8 group">
         {ordered.length === 0 ? (
           <div className="py-12 text-center flex flex-col items-center">
             <div className="w-16 h-16 bg-zinc-50 rounded-2xl flex items-center justify-center mb-4 border border-zinc-100">

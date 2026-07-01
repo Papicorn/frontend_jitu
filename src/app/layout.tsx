@@ -4,6 +4,7 @@ import "./globals.css";
 import RegisterServiceWorker from "./register-sw";
 import RouteLoadingOverlay from "@/components/partials/RouteLoadingOverlay";
 import ActivationGuard from "@/components/auth/ActivationGuard";
+import ResponsiveLayout from "@/components/layout/ResponsiveLayout";
 
 const noto = Noto_Sans({ subsets: ["latin"], weight: ["400", "700"] });
 
@@ -28,7 +29,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className={`${noto.className} antialiased`}>
         <ActivationGuard>
-          {children}
+          <ResponsiveLayout>
+            {children}
+          </ResponsiveLayout>
         </ActivationGuard>
         <RouteLoadingOverlay />
         <RegisterServiceWorker />

@@ -29,3 +29,13 @@ html, body {
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-10px); }
 }
+
+@media (min-width: 768px) {
+  /* Override the fixed mobile-first container widths on desktop screens */
+  .max-w-\[430px\] {
+    max-width: 1200px !important;
+  }
+  .max-w-\[420px\] {
+    max-width: 1200px !important;
+  }
+}

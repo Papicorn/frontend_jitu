@@ -25,7 +25,7 @@ export default function NavBot() {
   ];
 
   return (
-    <div id="tutorial-navbot" className="fixed bottom-6 left-0 right-0 z-50 px-6 flex justify-center pointer-events-none">
+    <div id="tutorial-navbot" className="fixed bottom-6 left-0 right-0 z-50 px-6 flex justify-center pointer-events-none md:hidden">
       <nav className="w-full max-w-[420px] bg-white rounded-[2.5rem] shadow-[0_15px_40px_rgba(0,0,0,0.12)] border border-zinc-100 flex items-center h-[80px] relative pointer-events-auto">
         
         <div className="flex w-full items-end py-3">

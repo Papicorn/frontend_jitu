@@ -6,8 +6,10 @@ export default function LaporanKasirPage() {
   return (
     <main className="min-h-dvh bg-[#F4F7FE]">
       <NavtopDashboard title="Laporan Kasir" showBackButton backUrl="/laporan" />
-      <div className="w-full max-w-[430px] px-5 sm:px-4 mx-auto flex-col pt-4 pb-27 space-y-4">
-        <LaporanKasir mode="kasir" />
+      <div className="w-full px-5 sm:px-4 mx-auto flex flex-col pt-4 space-y-6 md:grid md:grid-cols-12 md:gap-6 md:space-y-0 pb-26 md:pb-2 md:pt-6">
+        <div className="col-span-12">
+          <LaporanKasir mode="kasir" />
+        </div>
       </div>
       <NavBot />
     </main>

@@ -60,10 +60,10 @@ export default function ProfilePage() {
     };
 
     return (
-        <main className="min-h-dvh bg-[#F4F7FE] relative flex flex-col pb-34">
+        <main className="min-h-dvh bg-[#F4F7FE] relative flex flex-col pb-6">
             <NavtopDashboard title="Pengaturan Akun" showBackButton={true} backUrl="/dashboard" />
 
-            <div className="w-full max-w-[430px] px-5 sm:px-4 mx-auto flex-1 flex flex-col pt-6 space-y-6">
+            <div className="w-full px-5 sm:px-4 mx-auto flex flex-col pt-4 space-y-6 md:gap-6 md:space-y-0 md:pt-6">
                 {/* User Card - Subtle Premium Glassmorphism */}
                 <div className="bg-white/80 backdrop-blur-xl rounded-[2rem] p-6 shadow-sm shadow-zinc-200/50 flex items-center gap-5 relative overflow-hidden border border-white/60 group active:scale-[0.98] transition-all duration-300">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-amber-100/50 rounded-full -mr-16 -mt-16 blur-3xl opacity-60" />

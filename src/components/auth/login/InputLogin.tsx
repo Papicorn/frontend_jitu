@@ -173,8 +173,9 @@ export default function InputLogin() {
   const isSuccess = loginStatus.includes("Berhasil");
 
   return (
-    <div className="flex-1 bg-white rounded-t-[36px] px-7 pt-10 pb-12 shadow-[0_-4px_24px_rgba(0,0,0,0.06)]">
-      <div className="max-w-sm mx-auto">
+    <div className="w-full h-full bg-white rounded-t-[36px] md:rounded-none px-7 shadow-[0_-4px_24px_rgba(0,0,0,0.06)] md:shadow-none overflow-y-auto">
+      <div className="min-h-full flex flex-col py-10 md:py-16">
+        <div className="w-full max-w-sm mx-auto my-auto">
 
         {/* Heading */}
         <div className="mb-8">
@@ -289,6 +290,7 @@ export default function InputLogin() {
           </Link>
         </p>
 
+        </div>
       </div>
     </div>
   );

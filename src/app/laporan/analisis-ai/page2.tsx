@@ -311,7 +311,7 @@ export default function AIAnalysisPage() {
     <main className="min-h-dvh bg-[#F4F7FE]">
       <NavtopDashboard title="Analisis AI" showBackButton backUrl="/laporan" />
 
-      <div className="w-full max-w-[430px] px-5 sm:px-4 mx-auto pt-5 pb-32 space-y-5">
+      <div className="w-full px-5 sm:px-4 mx-auto flex flex-col pt-4 space-y-6 md:grid md:grid-cols-12 md:gap-6 md:space-y-0 md:pb-16 md:pt-6 pb-34">
 
         {/* ══ IDLE ══ */}
         {state === "idle" && (

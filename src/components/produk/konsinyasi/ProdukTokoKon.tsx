@@ -51,7 +51,7 @@ export default function ProdukTokoKon() {
 
   if (!stores.length) {
     return (
-      <div className="w-full mt-2">
+      <div className="w-full">
         <div className="bg-amber-50 text-amber-700 text-[12px] font-semibold p-3.5 rounded-2xl mb-3 flex items-start gap-2 border border-amber-200/50 shadow-sm leading-tight">
           <span className="text-base leading-none mt-0.5">💡</span>
           Belum ada bengkel/toko rekanan konsinyasi. Silakan tambah bengkel terlebih dahulu!
@@ -61,7 +61,7 @@ export default function ProdukTokoKon() {
   }
 
   return (
-    <div className="w-full mt-2">
+    <div className="w-full">
       <div className="grid grid-cols-1 gap-3 pb-8">
         {data.map(({ store, totalTitipan, activeTitipan }) => (
           <Link key={store.id} href={`/produk/konsinyasi/toko?id=${store.id}`} className="group relative block active:scale-[0.98] transition-transform duration-200">

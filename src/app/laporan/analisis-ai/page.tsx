@@ -313,13 +313,13 @@ export default function AIAnalysisPage() {
     <main className="min-h-dvh bg-[#F4F7FE]">
       <NavtopDashboard title="Analisis AI" showBackButton backUrl="/laporan" />
 
-      <div className="w-full max-w-[430px] px-5 sm:px-4 mx-auto pt-5 pb-32 space-y-5">
+      <div className="w-full px-5 sm:px-4 mx-auto flex flex-col pt-4 space-y-6 md:grid md:grid-cols-12 md:gap-6 md:space-y-0 md:pb-6 md:pt-6 pb-34">
 
         {/* ══ IDLE ══ */}
         {state === "idle" && (
-          <div className="space-y-5 animate-in fade-in duration-700">
+          <div className="col-span-12 space-y-5 animate-in fade-in duration-700">
             {/* Hero */}
-            <div className="bg-gradient-to-br from-[#FBCA24] to-[#FBBF24] rounded-3xl p-6 shadow-lg shadow-amber-200/60 relative overflow-hidden">
+            <div className="bg-gradient-to-br from-[#FBCA24] to-[#FBBF24] rounded-[2rem] p-6 shadow-lg shadow-amber-200/60 relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-x-4 -translate-y-8 blur-xl" />
               <div className="relative z-10">
                 <p className="text-[10px] font-black uppercase tracking-[0.25em] text-zinc-900/50 mb-1">JITU Intelligence</p>
@@ -335,7 +335,7 @@ export default function AIAnalysisPage() {
 
             <p className="text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400 px-1">Yang Akan Dianalisis</p>
 
-            <div className="bg-white rounded-3xl shadow-sm border border-zinc-100/80 overflow-hidden">
+            <div className="bg-white rounded-[2rem] shadow-sm border border-zinc-100/80 overflow-hidden">
               {FEATURES.map((f, i) => (
                 <div key={f.id} className={`flex items-center gap-4 px-5 py-4 ${i < FEATURES.length - 1 ? "border-b border-zinc-50" : ""}`}>
                   <div className="w-9 h-9 bg-amber-50 rounded-xl flex items-center justify-center shrink-0">
@@ -359,7 +359,7 @@ export default function AIAnalysisPage() {
 
         {/* ══ LOADING ══ */}
         {state === "loading" && (
-          <div className="flex flex-col items-center justify-center py-28 space-y-6 animate-in fade-in duration-500">
+          <div className="col-span-12 flex flex-col items-center justify-center py-28 space-y-6 animate-in fade-in duration-500">
             <div className="relative flex items-center justify-center">
               <div className="absolute w-24 h-24 bg-amber-300/30 rounded-full animate-ping" />
               <div className="absolute w-16 h-16 bg-amber-400/20 rounded-full animate-pulse" />
@@ -384,7 +384,7 @@ export default function AIAnalysisPage() {
 
         {/* ══ ERROR ══ */}
         {state === "error" && (
-          <div className="flex flex-col items-center justify-center py-20 space-y-5 animate-in fade-in duration-500">
+          <div className="col-span-12 flex flex-col items-center justify-center py-20 space-y-5 animate-in fade-in duration-500">
             <div className="w-16 h-16 bg-zinc-100 rounded-full flex items-center justify-center">
               <svg className="w-8 h-8 text-zinc-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -405,7 +405,7 @@ export default function AIAnalysisPage() {
 
         {/* ══ STORY CARDS ══ */}
         {state === "done" && !allDone && (
-          <div className="space-y-5 animate-in fade-in duration-700">
+          <div className="col-span-12 space-y-5 animate-in fade-in duration-700">
 
             {/* Progress Header */}
             <div className="flex items-center justify-between">
@@ -423,7 +423,7 @@ export default function AIAnalysisPage() {
             </div>
 
             {/* Card */}
-            <div className="bg-white rounded-3xl shadow-md shadow-zinc-200/60 overflow-hidden">
+            <div className="bg-white rounded-[2rem] shadow-md shadow-zinc-200/60 overflow-hidden">
               {/* Amber Top Banner — same for all */}
               <div className="bg-gradient-to-br from-[#FBCA24] to-[#FBBF24] px-6 pt-6 pb-8 flex items-start gap-4">
                 <div className="w-12 h-12 bg-white/30 rounded-2xl flex items-center justify-center shrink-0 backdrop-blur-sm">
@@ -436,7 +436,7 @@ export default function AIAnalysisPage() {
               </div>
 
               {/* Content */}
-              <div className="px-6 py-5 space-y-5 -mt-3 bg-white rounded-t-3xl relative z-10">
+              <div className="px-6 py-5 space-y-5 -mt-3 bg-white rounded-t-[2rem] relative z-10">
 
                 {/* Big Stat */}
                 {"bigStat" in insight && (
@@ -555,10 +555,10 @@ export default function AIAnalysisPage() {
 
         {/* ══ ALL DONE — Celebration + Full Recap ══ */}
         {state === "done" && allDone && (
-          <div className="space-y-5 animate-in fade-in zoom-in-95 duration-700">
+          <div className="col-span-12 space-y-5 animate-in fade-in zoom-in-95 duration-700">
 
             {/* Celebration */}
-            <div className="bg-gradient-to-br from-[#FBCA24] to-[#FBBF24] rounded-3xl p-6 shadow-lg shadow-amber-200/60 text-center relative overflow-hidden">
+            <div className="bg-gradient-to-br from-[#FBCA24] to-[#FBBF24] rounded-[2rem] p-6 shadow-lg shadow-amber-200/60 text-center relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-x-4 -translate-y-8 blur-xl" />
               <div className="relative z-10 space-y-2">
                 <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto backdrop-blur-sm mb-4">
@@ -582,7 +582,7 @@ export default function AIAnalysisPage() {
 
             {/* Recap Cards — dinamis dari AI */}
             {insights.map((ins) => (
-              <div key={ins.id} className="bg-white rounded-3xl shadow-sm border border-zinc-100 overflow-hidden">
+              <div key={ins.id} className="bg-white rounded-[2rem] shadow-sm border border-zinc-100 overflow-hidden">
                 {/* Card Header */}
                 <div className="px-5 pt-5 pb-2 flex items-center gap-3">
                   <div className="w-9 h-9 bg-amber-50 rounded-xl flex items-center justify-center shrink-0">
@@ -708,8 +708,8 @@ export default function AIAnalysisPage() {
             {/* AI Personal Message / Closing Note */}
             {personalNote && (
               <div className="mt-4 mb-6 relative group transition-all duration-200">
-                <div className="absolute -inset-1 bg-gradient-to-r from-amber-200 to-orange-200 rounded-3xl blur opacity-25 group-hover:opacity-40 transition duration-1000 group-hover:duration-200" />
-                <div className="relative bg-white border border-amber-100 rounded-3xl p-6 shadow-sm overflow-hidden">
+                <div className="absolute -inset-1 bg-gradient-to-r from-amber-200 to-orange-200 rounded-[2rem] blur opacity-25 group-hover:opacity-40 transition duration-1000 group-hover:duration-200" />
+                <div className="relative bg-white border border-amber-100 rounded-[2rem] p-6 shadow-sm overflow-hidden">
                   <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
                     <svg className="w-12 h-12" fill="currentColor" viewBox="0 0 24 24"><path d="M14.017 21L14.017 18C14.017 16.8954 14.9124 16 16.017 16H19.017C20.1216 16 21.017 16.8954 21.017 18V21M14.017 21H21.017M14.017 21V10C14.017 8.89543 14.9124 8 16.017 8H19.017C20.1216 8 21.017 8.89543 21.017 10V11M3 21L3 18C3 16.8954 3.89543 16 5 16H8C9.10457 16 10 16.8954 10 18V21M3 21H10M3 21V10C3 8.89543 3.89543 8 5 8H8C9.10457 8 10 8.89543 10 10V11" /></svg>
                   </div>

@@ -67,7 +67,8 @@ export default function GrafikPenjualanDashboard() {
   }, [posData, titipanSelesai]);
 
   // Sembunyi total jika kosong & bukan tutorial
-  if (perBulan.length === 0 && !isTutorialActive) return null;
+  // if (perBulan.length === 0 && !isTutorialActive) return null;
+
 
   const monthOrder = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
   const ordered = monthOrder

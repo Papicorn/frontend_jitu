@@ -15,7 +15,7 @@ export default function Dashboard() {
     <main className="min-h-dvh bg-[#F4F7FE]">
       <NavtopDashboard title="Beranda" />
       
-      <div className="w-full max-w-[430px] px-5 sm:px-4 mx-auto flex flex-col pt-4 pb-34 space-y-6 md:grid md:grid-cols-12 md:gap-6 md:space-y-0 md:pb-16 md:pt-6">
+      <div className="w-full px-5 sm:px-4 mx-auto flex flex-col pt-4 pb-34 space-y-6 md:grid md:grid-cols-12 md:gap-4 md:space-y-0 md:pb-6 md:pt-6 ">
         <div className="col-span-12">
           <Welcomer />
         </div>

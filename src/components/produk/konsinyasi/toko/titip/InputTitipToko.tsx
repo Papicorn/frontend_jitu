@@ -132,7 +132,7 @@ export default function InputTitipToko({ storeId }: Props) {
       <form onSubmit={handleSubmit} className="flex flex-col text-zinc-700 space-y-5">
         
         {/* Pilih Produk Section */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+        <div className="bg-white p-4 sm:p-5 rounded-[2rem] shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
             <label htmlFor="produk" className="flex flex-col space-y-1.5 focus-within:text-amber-600 transition-colors">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1">Pilih Produk POS</span>
                 <select
@@ -183,7 +183,7 @@ export default function InputTitipToko({ storeId }: Props) {
         </div>
 
         {/* Input Quantities */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+        <div className="bg-white p-4 sm:p-5 rounded-[2rem] shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
             <label htmlFor="stok_jual" className="flex flex-col space-y-1.5 focus-within:text-blue-600 transition-colors">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 ml-1">Kirim Berapa Pcs?</span>
                 <div className="bg-zinc-50/50 border border-zinc-200 focus-within:bg-white focus-within:border-blue-400 focus-within:ring-4 focus-within:ring-blue-500/10 rounded-xl px-4 flex items-center transition-all overflow-hidden h-[46px]">
@@ -205,7 +205,7 @@ export default function InputTitipToko({ storeId }: Props) {
         </div>
 
         {/* Action Buttons */}
-        <div className="grid grid-cols-2 gap-4 mt-8">
+        <div className="grid grid-cols-2 gap-4 ">
           <Link href={backUrl} className="w-full h-full">
             <button
               type="button"

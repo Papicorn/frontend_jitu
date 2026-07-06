@@ -5,7 +5,7 @@ export default function ButtonNavigation() {
     return (
         <div className="w-full space-y-6">
             {/* Primary Navigation Group */}
-            <div className="bg-white rounded-2xl shadow-sm border border-zinc-200/60 overflow-hidden">
+            <div className="bg-white rounded-[2rem] shadow-sm border border-zinc-200/60 overflow-hidden">
                 <Link href="/profile/pengaturan" className="group block active:bg-zinc-50 transition-colors">
                     <div className="px-5 py-4 flex items-center justify-between">
                         <div className="flex items-center">
@@ -42,7 +42,7 @@ export default function ButtonNavigation() {
             </div>
 
             {/* Logout Group */}
-            <div className="bg-white rounded-2xl shadow-sm border border-zinc-200/60 overflow-hidden">
+            <div className="bg-white rounded-[2rem] shadow-sm border border-zinc-200/60 overflow-hidden">
                 <Link href="/auth/logout" className="group block active:bg-rose-50 transition-colors">
                     <div className="px-5 py-4 flex items-center justify-between">
                         <div className="flex items-center">

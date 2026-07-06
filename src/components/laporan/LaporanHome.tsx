@@ -7,7 +7,7 @@ export default function LaporanHome() {
     <div className="w-full">
       <div className="space-y-4 flex flex-col pt-2">
         <Link href="/laporan/kasir" className="group block outline-none">
-          <div className="bg-gradient-to-br from-white to-zinc-50 rounded-2xl shadow-sm border border-zinc-200/60 p-5 flex items-center justify-between transition-all duration-300 group-hover:shadow-md group-hover:border-amber-300 group-active:scale-[0.98]">
+          <div className="bg-gradient-to-br from-white to-zinc-50 rounded-[2rem] shadow-sm border border-zinc-200/60 p-5 flex items-center justify-between transition-all duration-300 group-hover:shadow-md group-hover:border-amber-300 group-active:scale-[0.98]">
             <div>
               <p className="text-[16px] font-extrabold text-zinc-800 mb-1 group-hover:text-amber-600 transition-colors">Laporan Kasir POS</p>
               <p className="text-[12px] font-medium text-zinc-500">Analitik total penjualan tunai & non-tunai langsung di toko.</p>
@@ -21,7 +21,7 @@ export default function LaporanHome() {
         </Link>
 
         <Link href="/laporan/konsinyasi" className="group block outline-none">
-          <div className="bg-gradient-to-br from-white to-zinc-50 rounded-2xl shadow-sm border border-zinc-200/60 p-5 flex items-center justify-between transition-all duration-300 group-hover:shadow-md group-hover:text-amber-600 group-hover:border-amber-300 group-active:scale-[0.98]">
+          <div className="bg-gradient-to-br from-white to-zinc-50 rounded-[2rem] shadow-sm border border-zinc-200/60 p-5 flex items-center justify-between transition-all duration-300 group-hover:shadow-md group-hover:text-amber-600 group-hover:border-amber-300 group-active:scale-[0.98]">
             <div>
               <p className="text-[16px] font-extrabold text-zinc-800 mb-1 transition-colors">Laporan Penitipan</p>
               <p className="text-[12px] font-medium text-zinc-500">Rangkuman barang laku & total komisi konsinyasi terselesaikan.</p>
@@ -39,7 +39,7 @@ export default function LaporanHome() {
       <div className="mt-6">
         <p className="text-[10px] font-black uppercase tracking-widest text-zinc-400 mb-3 px-1">Fitur Unggulan</p>
         <Link href="/laporan/analisis-ai" className="group block outline-none">
-          <div className="bg-gradient-to-br from-amber-400 to-amber-500 rounded-2xl shadow-md shadow-amber-400/30 p-5 flex items-center justify-between transition-all duration-300 group-hover:shadow-lg group-hover:shadow-amber-400/40 group-active:scale-[0.98]">
+          <div className="bg-gradient-to-br from-amber-400 to-amber-500 rounded-[2rem] shadow-md shadow-amber-400/30 p-5 flex items-center justify-between transition-all duration-300 group-hover:shadow-lg group-hover:shadow-amber-400/40 group-active:scale-[0.98]">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center shrink-0 text-xl backdrop-blur-sm">
                 ✦

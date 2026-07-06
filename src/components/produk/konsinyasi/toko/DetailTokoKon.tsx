@@ -231,7 +231,7 @@ export default function DetailTokoKon({ storeId }: Props) {
     <div className="w-full pb-10 space-y-6">
       <form onSubmit={handleSubmit} className="flex flex-col text-zinc-700 space-y-5">
         {/* Profil Toko */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+        <div className="bg-white p-4 sm:p-5 rounded-[2rem] shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
             <h3 className="text-[13px] font-extrabold text-zinc-800 border-b border-zinc-100 pb-2 mb-1 flex items-center gap-2">
                 <span className="text-amber-500">🏪</span> Ubah Profil Toko
             </h3>
@@ -265,7 +265,7 @@ export default function DetailTokoKon({ storeId }: Props) {
         </div>
 
         {/* Kontak Rekanan */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+        <div className="bg-white p-4 sm:p-5 rounded-[2rem] shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
             <h3 className="text-[13px] font-extrabold text-zinc-800 border-b border-zinc-100 pb-2 mb-1 flex items-center gap-2">
                 <span className="text-blue-500">📞</span> Kontak Rekanan
             </h3>
@@ -301,8 +301,8 @@ export default function DetailTokoKon({ storeId }: Props) {
             </div>
         </div>
 
-        {/* Komisi */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+        {/* Sistem Pembagian Komisi */}
+        <div className="bg-white p-4 sm:p-5 rounded-[2rem] shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
             <h3 className="text-[13px] font-extrabold text-zinc-800 border-b border-zinc-100 pb-2 mb-1 flex items-center gap-2">
                 <span className="text-emerald-500">🤝</span> Kesepakatan Komisi
             </h3>
@@ -377,8 +377,8 @@ export default function DetailTokoKon({ storeId }: Props) {
           {resolvedStoreId && (
             <Link href={titipUrl}>
               <div className="group relative block active:scale-[0.98] transition-all duration-200">
-                <div className="absolute inset-0 bg-amber-400 rounded-2xl blur-md opacity-40 group-hover:opacity-60 transition-opacity"></div>
-                <div className="relative bg-gradient-to-tr from-[#FFCA40] to-[#fce07e] rounded-2xl shadow-xl shadow-amber-500/10 p-4 border border-amber-300 flex items-center justify-center space-x-2">
+                <div className="absolute inset-0 bg-amber-400 rounded-[2rem] blur-md opacity-40 group-hover:opacity-60 transition-opacity"></div>
+                <div className="relative bg-gradient-to-tr from-[#FFCA40] to-[#fce07e] rounded-[2rem] shadow-xl shadow-amber-500/10 p-4 border border-amber-300 flex items-center justify-center space-x-2">
                   <span className="text-xl">📦</span>
                   <p className="font-extrabold text-zinc-900 tracking-tight text-[15px]">Titip Barang Baru +</p>
                 </div>
@@ -387,7 +387,7 @@ export default function DetailTokoKon({ storeId }: Props) {
           )}
 
           {/* List Titipan Aktif */}
-          <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 space-y-4">
+          <div className="bg-white p-4 sm:p-5 rounded-[2rem] shadow-sm shadow-zinc-200/40 border border-zinc-100 space-y-4">
             <div className="flex items-center space-x-2 border-b border-zinc-100 pb-2">
                 <span className="relative flex h-3 w-3">
                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -432,7 +432,7 @@ export default function DetailTokoKon({ storeId }: Props) {
           </div>
 
           {/* List Titipan Selesai */}
-          <div className="bg-zinc-50 p-4 sm:p-5 rounded-2xl border border-zinc-200 space-y-4">
+          <div className="bg-zinc-50 p-4 sm:p-5 rounded-[2rem] border border-zinc-200 space-y-4">
             <div className="flex items-center space-x-2 border-b border-zinc-200/80 pb-2">
                 <span className="relative flex h-3 w-3">
                     <span className="relative inline-flex rounded-full h-3 w-3 bg-zinc-400"></span>
@@ -482,9 +482,9 @@ export default function DetailTokoKon({ storeId }: Props) {
 
       {modalOpen && selectedTitipan && (
         <div className="fixed inset-0 text-zinc-700 bg-black/50 backdrop-blur-md flex items-center justify-center z-50 px-5 pb-6 animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-sm rounded-[24px] shadow-2xl overflow-hidden p-1 flex flex-col scale-100 animate-in zoom-in-95 duration-200">
+          <div className="bg-white w-full max-w-sm rounded-[2rem] shadow-2xl overflow-hidden p-1 flex flex-col scale-100 animate-in zoom-in-95 duration-200">
             {modalStep === "form" && (
-              <div className="bg-white rounded-[20px] p-5">
+              <div className="bg-white rounded-2xl p-5">
                 <div className="flex justify-between items-center mb-4">
                   <p className="font-extrabold text-[16px] text-zinc-800">Hitung & Bayaran 💰</p>
                   <button
@@ -568,7 +568,7 @@ export default function DetailTokoKon({ storeId }: Props) {
             )}
 
             {modalStep === "success" && hasilPenjualan && (
-              <div className="bg-white rounded-[20px] p-6 space-y-6 text-center">
+              <div className="bg-white rounded-2xl p-6 space-y-6 text-center">
                 <div className="w-16 h-16 mx-auto rounded-full bg-emerald-100 flex items-center justify-center -mt-2 border-4 border-white shadow-lg">
                   <div className="animate-ping absolute w-16 h-16 rounded-full bg-emerald-200 opacity-50"></div>
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor" className="w-8 h-8 text-emerald-600 z-10">

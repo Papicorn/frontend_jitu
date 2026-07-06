@@ -66,7 +66,7 @@ export default function InputTokoKonTambah() {
       <form onSubmit={handleSubmit} className="flex flex-col text-zinc-700 space-y-5">
 
         {/* Profil Toko */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+        <div className="bg-white p-4 sm:p-5 rounded-[2rem] shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
             <h3 className="text-[13px] font-extrabold text-zinc-800 border-b border-zinc-100 pb-2 mb-1 flex items-center gap-2">
                 <span className="text-amber-500">🏪</span> Profil Toko
             </h3>
@@ -96,7 +96,7 @@ export default function InputTokoKonTambah() {
         </div>
 
         {/* Kontak Rekanan */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+        <div className="bg-white p-4 sm:p-5 rounded-[2rem] shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
             <h3 className="text-[13px] font-extrabold text-zinc-800 border-b border-zinc-100 pb-2 mb-1 flex items-center gap-2">
                 <span className="text-blue-500">📞</span> Kontak Rekanan
             </h3>
@@ -129,7 +129,7 @@ export default function InputTokoKonTambah() {
         </div>
 
         {/* Komisi */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
+        <div className="bg-white p-4 sm:p-5 rounded-[2rem] shadow-sm shadow-zinc-200/40 border border-zinc-100 flex flex-col space-y-4">
             <h3 className="text-[13px] font-extrabold text-zinc-800 border-b border-zinc-100 pb-2 mb-1 flex items-center gap-2">
                 <span className="text-emerald-500">🤝</span> Kesepakatan Komisi
             </h3>

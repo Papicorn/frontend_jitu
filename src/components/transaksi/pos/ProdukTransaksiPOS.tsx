@@ -254,7 +254,7 @@ function simpanTransaksiPOS(transaksi: PosTransaksi) {
 }
 
   return (
-    <div className="w-full space-y-4 pb-32">
+    <div className="w-full space-y-3">
       {!hasData && (
         <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 text-center">
             <p className="text-zinc-500 text-[13px] font-medium">Belum ada produk tersimpan. Tambahkan produk di halaman POS.</p>
@@ -327,8 +327,8 @@ function simpanTransaksiPOS(transaksi: PosTransaksi) {
 
       {/* Floating Cart Panel (Pulau Belanja) */}
       {cart.length > 0 && (
-        <div className="fixed bottom-6 left-0 right-0 px-4 z-60 flex justify-center animate-in slide-in-from-bottom-5 duration-300">
-          <div className="bg-white/90 backdrop-blur-md rounded-[24px] p-4 w-full max-w-sm shadow-[0_10px_30px_rgba(0,0,0,0.15)] border border-white space-y-3">
+        <div className="fixed bottom-6 left-0 right-0 px-5 sm:px-4 z-60 flex justify-center animate-in slide-in-from-bottom-5 duration-300">
+          <div className="bg-white/90 backdrop-blur-md rounded-[2rem] p-4 w-full md:max-w-md shadow-[0_10px_30px_rgba(0,0,0,0.15)] border border-white space-y-3">
             <div className="space-y-2.5 max-h-40 overflow-y-auto overflow-x-hidden pr-2 custom-scrollbar">
               {cart.map((item) => (
                 <div
@@ -391,8 +391,8 @@ function simpanTransaksiPOS(transaksi: PosTransaksi) {
 
       {/* Modal - Rincian Pesanan (Detail) */}
       {currentStep === "detail" && cart.length > 0 && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-end sm:items-center justify-center z-60 px-3 pb-8 sm:pb-0 animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-sm rounded-[28px] overflow-hidden shadow-2xl flex flex-col scale-100 animate-in slide-in-from-bottom-8 sm:zoom-in-95 duration-300">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-md flex items-end sm:items-center justify-center z-60 px-5 sm:px-4 pb-6 sm:pb-0 animate-in fade-in duration-200">
+          <div className="bg-white w-full md:max-w-md rounded-[2rem] overflow-hidden shadow-2xl flex flex-col scale-100 animate-in slide-in-from-bottom-8 sm:zoom-in-95 duration-300">
             <div className="bg-zinc-50/80 p-5 border-b border-zinc-100 flex items-center justify-between">
               <p className="font-extrabold text-[16px] text-zinc-800">Rincian Pembayaran</p>
               <button
@@ -411,7 +411,7 @@ function simpanTransaksiPOS(transaksi: PosTransaksi) {
                     key={item.id}
                     className="border border-zinc-100 rounded-2xl p-3 flex items-center justify-between text-sm shadow-sm"
                     >
-                    <div className="max-w-[50%]">
+                    <div className="max-w-[100%]">
                         <p className="font-extrabold text-zinc-800 text-[13px] leading-tight mb-0.5 truncate">
                         {item.nama_produk}
                         </p>
@@ -479,9 +479,9 @@ function simpanTransaksiPOS(transaksi: PosTransaksi) {
 
       {/* Modal - Pilih Metode Pembayaran */}
       {currentStep === "payment" && cart.length > 0 && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-md flex items-end sm:items-center justify-center z-60 px-3 pb-8 sm:pb-0 font-sans animate-in fade-in duration-200">
-          <div className="w-full max-w-sm space-y-3 animate-in slide-in-from-bottom-8 sm:zoom-in-95 duration-300">
-            <div className="bg-white rounded-[28px] overflow-hidden shadow-xl">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-md flex items-end sm:items-center justify-center z-60 px-5 sm:px-4 pb-6 sm:pb-0 font-sans animate-in fade-in duration-200">
+          <div className="w-full md:max-w-md space-y-3 animate-in slide-in-from-bottom-8 sm:zoom-in-95 duration-300">
+            <div className="bg-white rounded-[2rem] overflow-hidden shadow-xl">
                 <div className="bg-zinc-50 border-b border-zinc-100 p-4 flex items-center justify-between">
                     <button
                         type="button"
@@ -505,7 +505,7 @@ function simpanTransaksiPOS(transaksi: PosTransaksi) {
                 </div>
             </div>
 
-            <div className="bg-white rounded-[24px] p-5 shadow-xl space-y-3">
+            <div className="bg-white rounded-[2rem] p-5 shadow-xl space-y-3">
               <p className="text-[11px] font-bold uppercase tracking-widest text-center text-zinc-400 mb-2">Pilihan Saluran Bayar</p>
               
               <button

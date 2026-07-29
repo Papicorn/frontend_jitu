@@ -1,5 +1,10 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Backend Repository
+
+The repository for the *backend* of this project can be accessed via the following link:
+👉 [Papicorn/backend_jitu](https://github.com/Papicorn/backend_jitu.git)
+
 ## Getting Started
 
 First, run the development server:
